@@ -618,3 +618,96 @@ test('opened at another address (e.g. the Render URL next to a custom domain), p
     assert.equal((await get('localhost:3000', '/')).statusCode, 200, 'local addresses are left alone');
   } finally { srv.close(); }
 });
+
+test('operator console: its own host, email-link sign-in for OPERATOR_EMAILS only, sign-ups and clients', async () => {
+  writeFileSync(join(dir, 'dist', 'operator.html'), '<!doctype html><title>HoldbackPro Admin</title>');
+  assert.throws(() => loadConfig({ APP_URL: 'https://holdback.example', OPERATOR_URL: 'https://holdback.example' }), /OPERATOR_URL/);
+  const cfg = loadConfig({ APP_URL: 'https://holdback.example', OPERATOR_URL: 'https://admin.holdback.example/', OPERATOR_EMAILS: ' Test.Operator@example.com ',
+    DATA_DIR: join(dir, 'data-operator'), SIGN_IN: 'off',
+    RESEND_API_KEY: 'test-resend-key', RESEND_API_URL: 'http://127.0.0.1:' + fake.address().port, EMAIL_FROM: 'HoldbackPro <updates@example.com>' });
+  const opDb = openDb(cfg.dataDir);
+  opDb.data.signups['test.lead@example.com'] = { name: 'TEST Lead', company: 'TEST Builders', email: 'test.lead@example.com', projects: '6–20', createdAt: new Date().toISOString() };
+  opDb.data.companies['9'] = { name: 'TEST Builders Inc.', releases: { 'a|2027-01-15': { processedAt: Date.now() } } };
+  const srv = createServer(createApp({ config: cfg, db: opDb, distDir: join(dir, 'dist') }));
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const { request } = await import('node:http');
+  const OP = 'admin.holdback.example', ORIGIN = 'https://admin.holdback.example';
+  const call = (method, path, { host = OP, origin = ORIGIN, cookie, body } = {}) => new Promise((resolve, reject) => {
+    const data = body === undefined ? null : JSON.stringify(body);
+    const req = request({ host: '127.0.0.1', port: srv.address().port, method, path,
+      headers: { Host: host, ...(method !== 'GET' && { Origin: origin }), ...(cookie && { Cookie: cookie }), ...(data && { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) }) } },
+      res => { let t = ''; res.on('data', c => t += c); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, text: t, json: () => JSON.parse(t) })); });
+    req.on('error', reject); req.end(data);
+  });
+  const linkEmails = () => emails.filter(e => /HoldbackPro Admin/.test(e.subject));
+  try {
+    // The page, on its own host only, never indexed. Works while public sign-in is off.
+    const page = await call('GET', '/');
+    assert.equal(page.status, 200);
+    assert.match(page.text, /HoldbackPro Admin/);
+    assert.equal(page.headers['x-robots-tag'], 'noindex, nofollow');
+    assert.match((await call('GET', '/robots.txt')).text, /Disallow: \//);
+    assert.notEqual((await call('GET', '/operator.html', { host: 'holdback.example' })).status, 200, 'not on the app host');
+    assert.equal((await call('GET', '/api/op/session', { host: 'holdback.example' })).status, 404, 'no operator API on the app host');
+    assert.equal((await call('GET', '/sitemap.xml')).status, 404, 'nothing else on the operator host');
+    assert.equal((await call('GET', '/api/op/overview')).status, 401);
+    assert.equal((await call('GET', '/api/op/signups')).status, 401);
+
+    // Sign-in link: same answer for anyone; only an operator gets an email.
+    assert.equal((await call('POST', '/api/op/login', { body: { email: 'test.operator@example.com' }, origin: 'https://evil.example' })).status, 403);
+    assert.equal((await call('POST', '/api/op/login', { body: { email: 'test.stranger@example.com' } })).status, 200);
+    assert.equal((await call('POST', '/api/op/login', { body: { email: 'TEST.Operator@example.com' } })).status, 200);
+    for (let i = 0; i < 50 && !linkEmails().length; i++) await new Promise(r => setTimeout(r, 10));
+    assert.equal(linkEmails().length, 1);
+    assert.deepEqual(linkEmails()[0].to, ['test.operator@example.com']);
+    const link = new URL(linkEmails()[0].text.match(/https:\S+/)[0]);
+    assert.equal(link.origin, ORIGIN);
+    assert.equal(link.pathname, '/auth/link');
+    // Opening the link only shows the page; the page posts the token, which works once.
+    assert.equal((await call('GET', link.pathname + link.search)).status, 200);
+    assert.equal((await call('POST', '/api/op/link', { body: { token: 'wrong' } })).status, 400);
+    const signedIn = await call('POST', '/api/op/link', { body: { token: link.searchParams.get('t') } });
+    assert.equal(signedIn.status, 200);
+    const setCookie = signedIn.headers['set-cookie'][0];
+    assert.match(setCookie, /^op_sid=[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=\d+; Secure$/);
+    assert.equal((await call('POST', '/api/op/link', { body: { token: link.searchParams.get('t') } })).status, 400, 'used once');
+    const cookie = setCookie.split(';')[0];
+    assert.deepEqual((await call('GET', '/api/op/session', { cookie })).json(), { signedIn: true, email: 'test.operator@example.com' });
+    assert.ok(!JSON.stringify(opDb.data.operator).includes(cookie.split('=')[1]), 'only hashes are stored');
+    assert.equal((await call('GET', '/api/op/overview', { host: 'holdback.example', cookie })).status, 404, 'the cookie means nothing on the app host');
+
+    // Overview.
+    const ov = (await call('GET', '/api/op/overview', { cookie })).json();
+    assert.equal(ov.signups.total, 1);
+    assert.equal(ov.signups.last7, 1);
+    assert.equal(ov.signups.weeks.length, 12);
+    assert.equal(ov.signups.weeks.at(-1).count, 1);
+    assert.equal(ov.signups.byProjects['6–20'], 1);
+    assert.equal(ov.signups.byStatus.New, 1);
+    assert.deepEqual([ov.app.companies, ov.app.form6Published], [1, 1]);
+
+    // Sign-ups: status and notes, then delete.
+    assert.equal((await call('GET', '/api/op/signups', { cookie })).json()[0].status, 'New');
+    assert.equal((await call('PUT', '/api/op/signups', { cookie, body: { email: 'test.lead@example.com', status: 'Maybe' } })).status, 400);
+    assert.equal((await call('PUT', '/api/op/signups', { cookie, body: { email: 'test.lead@example.com', status: 'Contacted', notes: 'TEST Called.' }, origin: 'https://holdback.example' })).status, 403);
+    assert.equal((await call('PUT', '/api/op/signups', { cookie, body: { email: 'test.lead@example.com', status: 'Contacted', notes: 'TEST Called.' } })).status, 200);
+    const lead = opDb.data.signups['test.lead@example.com'];
+    assert.deepEqual([lead.status, lead.notes, lead.reviewedBy], ['Contacted', 'TEST Called.', 'test.operator@example.com']);
+    const del = await call('DELETE', '/api/op/signups', { cookie, body: { email: 'test.lead@example.com' } });
+    assert.equal(del.status, 200, del.text);
+    assert.equal(opDb.data.signups['test.lead@example.com'], undefined);
+
+    // Clients.
+    assert.equal((await call('PUT', '/api/op/clients', { cookie, body: { id: 'abc', name: 'TEST', status: 'trial' } })).status, 400);
+    assert.equal((await call('PUT', '/api/op/clients', { cookie, body: { id: '9', name: 'TEST Builders Inc.', status: 'paused' } })).status, 400);
+    assert.equal((await call('PUT', '/api/op/clients', { cookie, body: { id: '9', name: 'TEST Builders Inc.', status: 'trial', adminEmails: 'not-an-email' } })).status, 400);
+    assert.equal((await call('PUT', '/api/op/clients', { cookie, body: { id: '9', name: 'TEST Builders Inc.', status: 'trial', adminEmails: 'TEST.Admin@example.com, test.admin@example.com' } })).status, 200);
+    const cl = (await call('GET', '/api/op/clients', { cookie })).json();
+    assert.deepEqual(cl.clients.map(c => [c.id, c.status, c.adminEmails]), [['9', 'trial', ['test.admin@example.com']]]);
+    assert.deepEqual(cl.companies.map(c => [c.id, c.name, c.form6Published]), [['9', 'TEST Builders Inc.', 1]]);
+
+    // Signing out ends the session.
+    assert.equal((await call('POST', '/api/op/logout', { cookie })).status, 200);
+    assert.equal((await call('GET', '/api/op/overview', { cookie })).status, 401);
+  } finally { srv.close(); opDb.flush(); }
+});

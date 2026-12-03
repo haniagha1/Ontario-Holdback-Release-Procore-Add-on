@@ -7,6 +7,7 @@ import { authorizeUrl, exchangeCode, revokeToken } from './procore/oauth.js';
 import { ProcoreClient, ProcoreError } from './procore/client.js';
 import { listCompanies, listProjects, syncProject } from './procore/sync.js';
 import { makeMailer } from './email.js';
+import { createOperator } from './operator.js';
 
 const COOKIE = 'form6_sid';
 const SESSION_IDLE_MS = 14 * 24 * 3600 * 1000;
@@ -84,6 +85,7 @@ export function createApp({ config, db, distDir }) {
   const sealer = config.procoreConfigured ? makeSealer(config.sessionSecret) : null;
   const appOrigin = new URL(config.appUrl).origin;
   const appHost = new URL(config.appUrl).host.toLowerCase();
+  const operator = createOperator({ config, db, distDir });   // the operator console, on its own host (OPERATOR_URL)
   // On https the session cookie is SameSite=None + Partitioned so it also works inside Procore's iframe (a third-party
   // context); the iframe gets its own cookie through the pop-up sign-in handoff below. Plain http (local dev) keeps Lax.
   const cookieAttrs = config.secureCookies ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
@@ -659,7 +661,7 @@ export function createApp({ config, db, distDir }) {
       } catch { return false; }
     }
     const name = path === '/' ? 'index.html' : path.slice(1);
-    if (!/^[\w-]+\.html$/.test(name)) return false;
+    if (!/^[\w-]+\.html$/.test(name) || name === 'operator.html') return false;   // the operator page only on its own host
     try {
       const html = await readFile(join(distDir, name));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -677,6 +679,7 @@ export function createApp({ config, db, distDir }) {
     // One address: opened at another one (e.g. the Render URL next to a custom domain), go to APP_URL. Sign-ups and
     // sign-in only work from APP_URL (same-origin checks, cookies, the Procore redirect URI). Local addresses are left alone.
     const host = String(req.headers.host || '').toLowerCase();
+    if (operator && host === operator.host) return operator.handle(req, res);
     if (host && host !== appHost && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(301, { Location: config.appUrl + req.url, 'Cache-Control': 'no-store' });
       return res.end();

@@ -30,8 +30,15 @@ export function loadConfig(env = process.env) {
     resendApiUrl: (env.RESEND_API_URL || 'https://api.resend.com').replace(/\/+$/, ''),
     emailFrom: (env.EMAIL_FROM || '').trim(),
     signupNotifyTo: String(env.SIGNUP_NOTIFY_TO || '').split(',').map(s => s.trim()).filter(Boolean),
-    secureCookies: appUrl.startsWith('https://')
+    secureCookies: appUrl.startsWith('https://'),
+    // The operator console (server/operator.js): its own address, e.g. https://admin.holdbackpro.ca, and who may sign in
+    // to it (emails, comma-separated; each gets a one-time sign-in link by email). Off unless OPERATOR_URL is set.
+    operatorUrl: (env.OPERATOR_URL || '').trim().replace(/\/+$/, ''),
+    operatorEmails: String(env.OPERATOR_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
   };
+  if (config.operatorUrl && new URL(config.operatorUrl).host === new URL(appUrl).host) {
+    throw new Error('OPERATOR_URL must be a different address from APP_URL (e.g. https://admin.your-domain.com).');
+  }
   config.procoreConfigured = !!(config.clientId && config.clientSecret);
   if (config.procoreConfigured && config.sessionSecret.length < 32) {
     throw new Error('SESSION_SECRET must be at least 32 characters (see .env.example).');

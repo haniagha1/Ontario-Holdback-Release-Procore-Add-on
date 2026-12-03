@@ -91,11 +91,14 @@ const config = loadConfig({
   DATA_DIR: join(root, 'data', 'dev-fake'),
   // The TEST user is an admin, unless started with --viewer (to try the app as someone with view-only access).
   ADMIN_EMAILS: process.argv.includes('--viewer') ? '' : 'test.developer@example.com',
-  ALLOWED_EMAIL_DOMAINS: 'example.com'
+  ALLOWED_EMAIL_DOMAINS: 'example.com',
+  // Operator console at http://admin.localhost:PORT – the sign-in link is printed here instead of emailed.
+  OPERATOR_URL: 'http://admin.localhost:' + APP_PORT, OPERATOR_EMAILS: 'test.operator@example.com'
 });
 createServer(createApp({ config, db: openDb(config.dataDir), distDir: join(root, 'dist') }))
   .listen(APP_PORT, () => {
     console.log(`Fake-Procore dev server on ${config.appUrl}/setup.html (TEST data only)`);
+    console.log(`Operator console on ${config.operatorUrl} (sign in as ${config.operatorEmails[0]}; the link prints here)`);
     console.log(config.resendApiKey && config.emailFrom && config.signupNotifyTo.length
       ? `Sign-up emails: on, to ${config.signupNotifyTo.join(', ')} (real emails, through Resend)`
       : 'Sign-up emails: off (set RESEND_API_KEY, EMAIL_FROM and SIGNUP_NOTIFY_TO in .env)');
