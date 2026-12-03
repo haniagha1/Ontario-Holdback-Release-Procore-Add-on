@@ -34,11 +34,13 @@ const safeReturnTo = (v, dflt) => /^\/[\w-]+\.html(\?[\w.%=&-]*)?$/.test(v || ''
 const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
 const SIGNUP_PER_WINDOW = 100;
 const SIGNUP_MAX = 10_000;
+const SIGNUP_PROJECTS = ['1–5', '6–20', '21–50', 'More than 50'];   // the landing page's Number of Projects choices
 // Public pages, listed for search engines (robots.txt, sitemap.xml); the app pages behind sign-in are not.
 // `updated` is the sitemap's lastmod: change it when the page's content changes.
 const PUBLIC_PAGES = [
   { path: '/', updated: '2026-12-03' },
   { path: '/annual-holdback-release.html', updated: '2026-12-03' },
+  { path: '/holdback-release-january-2027.html', updated: '2026-12-03' },
   { path: '/procore-integration.html', updated: '2026-12-02' },
   { path: '/pricing.html', updated: '2026-12-02' },
   { path: '/holdback-release-calculator.html', updated: '2026-12-03' },
@@ -48,6 +50,11 @@ const PUBLIC_PAGES = [
   { path: '/holdback-release-for-contractors.html', updated: '2026-12-03' },
   { path: '/holdback-release-for-subcontractors.html', updated: '2026-12-03' },
   { path: '/ontario-holdbacks-explained.html', updated: '2026-12-03' },
+  { path: '/ccdc-contracts-annual-holdback-release.html', updated: '2026-12-03' },
+  { path: '/about.html', updated: '2026-12-03' },
+  { path: '/security.html', updated: '2026-12-03' },
+  { path: '/privacy.html', updated: '2026-12-03' },
+  { path: '/terms.html', updated: '2026-12-03' },
 ];
 // Site icons and the link-preview image, copied into dist/ from src/public by the build. /favicon.ico is a 48px PNG.
 const ASSETS = {
@@ -90,7 +97,8 @@ export function createApp({ config, db, distDir }) {
     mailer({
       to: config.signupNotifyTo,
       subject: `New HoldbackPro sign-up: ${oneLine(s.name)}${s.company ? ' – ' + oneLine(s.company) : ''}`,
-      text: `Name: ${oneLine(s.name)}\nCompany: ${oneLine(s.company) || '–'}\nEmail: ${s.email}\nSigned up: ${s.createdAt}\n`
+      text: `Name: ${oneLine(s.name)}\nCompany: ${oneLine(s.company) || '–'}\nEmail: ${s.email}\nProjects: ${s.projects || '–'}\nSigned up: ${s.createdAt}\n`
+        + (s.message ? `\nTell us more:\n${s.message}\n` : '')
     }).catch(err => console.error('Sign-up email failed:', err.message));
   }
 
@@ -448,6 +456,8 @@ export function createApp({ config, db, distDir }) {
       const name = String(body.name || '').trim().slice(0, 120);
       const company = String(body.company || '').trim().slice(0, 160);
       const email = String(body.email || '').trim().toLowerCase();
+      const projects = SIGNUP_PROJECTS.includes(body.projects) ? body.projects : '';
+      const message = String(body.message || '').trim().slice(0, 2000);
       if (!name || email.length > 200 || !EMAIL_RE.test(email)) throw new HttpError(400, 'Enter your name and a valid email.');
       // Hidden field people never fill in: answer as usual, keep nothing.
       if (String(body.website || '').trim()) return { ok: true };
@@ -456,7 +466,7 @@ export function createApp({ config, db, distDir }) {
       const now = new Date().toISOString();
       const existing = db.data.signups[email];
       if (!existing && Object.keys(db.data.signups).length >= SIGNUP_MAX) throw new HttpError(503, 'Sign-ups are closed for now.');
-      db.data.signups[email] = { name, company, email, createdAt: existing ? existing.createdAt : now, updatedAt: now };
+      db.data.signups[email] = { name, company, email, projects, message, createdAt: existing ? existing.createdAt : now, updatedAt: now };
       db.save();
       if (!existing) notifySignup(db.data.signups[email]);
       // Same answer for new and repeat sign-ups, so the form doesn't reveal who is on the list.

@@ -99,7 +99,8 @@ before(async () => {
   writeFileSync(join(dir, 'dist', 'pricing.html'), '<!doctype html><title>pricing</title>');
   for (const f of ['holdback-release-calculator.html', 'form-6-notice-of-annual-release.html', 'holdback-calculation.html',
                    'holdback-release-for-owners.html', 'holdback-release-for-contractors.html', 'holdback-release-for-subcontractors.html',
-                   'ontario-holdbacks-explained.html'])
+                   'ontario-holdbacks-explained.html', 'ccdc-contracts-annual-holdback-release.html', 'holdback-release-january-2027.html',
+                   'about.html', 'security.html', 'privacy.html', 'terms.html'])
     writeFileSync(join(dir, 'dist', f), '<!doctype html><title>' + f + '</title>');
   writeFileSync(join(dir, 'dist', 'og.png'), 'png');
   app = createServer((req, res) => handler(req, res));
@@ -499,7 +500,7 @@ test('sign up for updates: public, validated, one entry per email, listed for se
   const post = (body, origin = appUrl) => fetch(appUrl + '/api/updates', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
   // No sign-in needed; invalid input and other origins are refused.
-  assert.equal((await post({ name: 'TEST Lead', company: 'TEST Builders', email: 'TEST.Lead@Example.com' })).status, 200);
+  assert.equal((await post({ name: 'TEST Lead', company: 'TEST Builders', email: 'TEST.Lead@Example.com', projects: '6–20', message: 'TEST We run\nten jobs a year.' })).status, 200);
   assert.equal((await post({ name: 'TEST Lead', email: 'not-an-email' })).status, 400);
   assert.equal((await post({ name: '', email: 'test.lead@example.com' })).status, 400);
   assert.equal((await post({ name: 'TEST Lead', email: 'test.lead@example.com' }, 'https://evil.example')).status, 403);
@@ -509,10 +510,12 @@ test('sign up for updates: public, validated, one entry per email, listed for se
 
   // Signing up again updates the same entry (email in lower case) and keeps the first date.
   const first = db.data.signups['test.lead@example.com'];
-  assert.deepEqual([first.name, first.company, first.email], ['TEST Lead', 'TEST Builders', 'test.lead@example.com']);
-  assert.equal((await post({ name: 'TEST Lead 2', email: 'test.lead@example.com' })).status, 200);
+  assert.deepEqual([first.name, first.company, first.email, first.projects, first.message],
+    ['TEST Lead', 'TEST Builders', 'test.lead@example.com', '6–20', 'TEST We run\nten jobs a year.']);
+  // Number of Projects must be one of the form's choices; anything else is dropped.
+  assert.equal((await post({ name: 'TEST Lead 2', email: 'test.lead@example.com', projects: '<b>9000</b>' })).status, 200);
   const again = db.data.signups['test.lead@example.com'];
-  assert.deepEqual([again.name, again.company, again.createdAt], ['TEST Lead 2', '', first.createdAt]);
+  assert.deepEqual([again.name, again.company, again.projects, again.message, again.createdAt], ['TEST Lead 2', '', '', '', first.createdAt]);
 
   // Each new sign-up is emailed to SIGNUP_NOTIFY_TO (sent in the background); repeats and the hidden field aren't.
   for (let i = 0; i < 50 && !emails.length; i++) await new Promise(r => setTimeout(r, 10));
@@ -522,6 +525,8 @@ test('sign up for updates: public, validated, one entry per email, listed for se
   assert.equal(emails[0].from, 'HoldbackPro <updates@example.com>');
   assert.match(emails[0].subject, /TEST Lead – TEST Builders/);
   assert.match(emails[0].text, /Email: test.lead@example.com/);
+  assert.match(emails[0].text, /Projects: 6–20/);
+  assert.match(emails[0].text, /Tell us more:\nTEST We run\nten jobs a year\./);
 
   // Listed for server admins (ADMIN_EMAILS) only.
   assert.equal((await fetch(appUrl + '/api/admin/signups')).status, 401, 'signed out');
@@ -572,7 +577,8 @@ test('SIGN_IN=off publishes only the landing page and the sign-up form', async (
     for (const path of ['/annual-holdback-release.html', '/procore-integration.html', '/pricing.html',
                         '/holdback-release-calculator.html', '/form-6-notice-of-annual-release.html', '/holdback-calculation.html',
                         '/holdback-release-for-owners.html', '/holdback-release-for-contractors.html', '/holdback-release-for-subcontractors.html',
-                        '/ontario-holdbacks-explained.html']) {
+                        '/ontario-holdbacks-explained.html', '/ccdc-contracts-annual-holdback-release.html', '/holdback-release-january-2027.html',
+                        '/about.html', '/security.html', '/privacy.html', '/terms.html']) {
       assert.equal((await get(path)).status, 200, path);
       assert.ok((await (await get('/robots.txt')).text()).includes('Allow: ' + path), path);
       assert.ok((await (await get('/sitemap.xml')).text()).includes(path + '</loc><lastmod>'), path);

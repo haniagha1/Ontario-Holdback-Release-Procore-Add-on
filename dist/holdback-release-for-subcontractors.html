@@ -92,6 +92,7 @@
   .src ul { margin: 6px 0 12px; padding-left: 20px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; color: var(--soft); font-size: 14px; }
   footer b { color: var(--ink); }
+  footer .legal { flex-basis: 100%; padding-top: 10px; border-top: 1px solid var(--line); }
   @media (max-width: 600px) { nav a.text { display: none; } }
   nav details.menu { position: relative; }
   nav details.menu summary { cursor: pointer; list-style: none; }
@@ -103,9 +104,15 @@
   nav details.menu > div a:hover { background: var(--alt); }
   nav details.menu > div hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; width: auto; }
   nav summary:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+  .launch { background: var(--ink); color: #fff; text-align: center; font-weight: 700; font-size: 14px; padding: 9px 16px; }
+  .launch b { color: var(--yel); white-space: nowrap; }
+  @media (max-width: 600px) { .launch a { display: none; } }
+  .launch a { color: #fff; margin-left: 14px; text-underline-offset: 3px; white-space: nowrap; }
+  .launch a::after { content: " →"; }
 </style>
 </head>
 <body>
+<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>
 <nav class="band">
   <div class="wrap">
     <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
@@ -116,9 +123,11 @@
         <div>
           <a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a>
           <a href="/annual-holdback-release.html">Construction Act Changes</a>
+          <a href="/holdback-release-january-2027.html">Ready for January 2027</a>
           <a href="/holdback-release-calculator.html">Release Date Calculator</a>
           <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a>
           <a href="/holdback-calculation.html">Holdback Calculation</a>
+          <a href="/ccdc-contracts-annual-holdback-release.html">CCDC Contracts</a>
           <hr>
           <a href="/holdback-release-for-owners.html">For Owners</a>
           <a href="/holdback-release-for-contractors.html">For Contractors</a>
@@ -127,6 +136,7 @@
       </details>
       <a class="text" href="/procore-integration.html">Procore Integration</a>
       <a class="text" href="/pricing.html">Pricing</a>
+      <a class="text" href="/about.html">About</a>
       <a class="btn sm" href="/#updates">Sign Up for Updates</a>
     </div>
   </div>
@@ -197,7 +207,8 @@
 <footer class="band">
   <div class="wrap">
     <span><b>HoldbackPro</b> · Ontario Holdback Release for Procore</span>
-    <span><a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a> · <a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/holdback-release-calculator.html">Release Date Calculator</a> · <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a> · <a href="/holdback-calculation.html">Holdback Calculation</a> · <a href="/holdback-release-for-owners.html">For Owners</a> · <a href="/holdback-release-for-contractors.html">For Contractors</a> · <a href="/holdback-release-for-subcontractors.html">For Subcontractors</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html">Pricing</a> · holdbackpro.ca</span>
+    <span><a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a> · <a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/holdback-release-january-2027.html">Ready for January 2027</a> · <a href="/holdback-release-calculator.html">Release Date Calculator</a> · <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a> · <a href="/holdback-calculation.html">Holdback Calculation</a> · <a href="/ccdc-contracts-annual-holdback-release.html">CCDC Contracts</a> · <a href="/holdback-release-for-owners.html">For Owners</a> · <a href="/holdback-release-for-contractors.html">For Contractors</a> · <a href="/holdback-release-for-subcontractors.html" aria-current="page">For Subcontractors</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html">Pricing</a></span>
+    <span class="legal"><a href="/about.html">About</a> · <a href="/security.html">Security &amp; Data</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="mailto:hello@holdbackpro.ca">hello@holdbackpro.ca</a> · holdbackpro.ca</span>
   </div>
 </footer>
 <script>

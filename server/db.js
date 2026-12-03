@@ -13,7 +13,7 @@
 //                               releases: { [contractId|YYYY-MM-DD]: { processedAt? (Form 6 published), releasedAt?, by?, contractor?, projectName? } },
 //                               (packages: monthly release packages from earlier versions, dropped on load – see openDb)
 //                               projects: { [projectId]: { name, premises, overrides, contractOverrides, contracts, syncedAt } } } }
-//   signups:   { [email, lower case]: { name, company, email, createdAt, updatedAt } }   (sign up for updates, landing page)
+//   signups:   { [email, lower case]: { name, company, email, projects, message, createdAt, updatedAt } }   (sign up for updates, landing page)
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
