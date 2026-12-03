@@ -9,7 +9,8 @@
   body { background: #fff; }
   main.landing { min-height: 100vh; max-width: 400px; margin: 0 auto; padding: 24px 16px; box-sizing: border-box;
                  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-  .landing img { height: 40px; width: auto; margin-bottom: 28px; }
+  .landing .brand-mark { width: 40px; height: 40px; margin-bottom: 24px; }
+  .landing .brand-mark::after { left: 8px; right: 8px; bottom: 8px; height: 9px; }
   .landing h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
   .landing p.lead { margin: 0 0 24px; color: var(--muted); font-size: 14.5px; }
   .landing .btn.primary { font-size: 15px; padding: 10px 22px; border-radius: 8px; }
@@ -29,7 +30,7 @@
   (POST /auth/handoff in server/app.js). Signed-in people go straight to the app, keeping the company/project query.
 -->
 <main class="landing">
-  <img id="logo" alt="Podium Developments">
+  <span class="brand-mark" aria-hidden="true"></span>
   <h1>HoldbackPro</h1>
   <p class="lead">Annual holdback release: one Form 6 per contract, from Procore.</p>
   <button type="button" class="btn primary" id="go" disabled>Sign in with Procore</button>
@@ -38,11 +39,9 @@
   <div class="alt">Pop-ups blocked? <a id="new-tab" target="_blank" rel="noopener">Open the app in a new tab</a></div>
 </main>
 
-<!-- @base64 letterhead-logo templates/letterhead-logo.png -->
 <script>
 (async () => {
   const $ = id => document.getElementById(id);
-  $('logo').src = 'data:image/png;base64,' + $('letterhead-logo').textContent.trim();
   const params = new URLSearchParams(location.search);
   // The company/project query from Procore (?companyid=…&projectid=…) goes on to the app pages, which select them.
   const context = new URLSearchParams([...params].filter(([k]) => k !== 'returnTo' && k !== 'signedOut')).toString();

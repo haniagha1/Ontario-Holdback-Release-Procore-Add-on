@@ -11,17 +11,14 @@ Most data is already scoped by Procore company: release tracking, synced contrac
 Still tied to the original company:
 
 1. **Fixed admins** – `ADMIN_EMAILS` are admins in every company.
-2. **Letters** – the owner and trade letters carry that company's letterhead, name, phone numbers and website (`src/documents/letters-pdf.js`, `templates/letterhead-logo.png`).
-3. **Its name** in docs, page alt text, config defaults and tests.
-5. **The Procore app** – installed only in that company's Procore account.
+2. **The Procore app** – installed only in that company's Procore account.
 
-## Phase 1a – Form 6 per contract, no letters, no Podium
+## Phase 1a – Form 6 per contract, no letters, no company branding
 
 One change: what the app produces. Testable with today's data and one company.
 
 ### Remove letters
-- Delete `src/documents/letters-pdf.js`, the owner letter and the trade letters.
-- Remove `templates/letterhead-logo.png`; the banner shows the product name with no company logo.
+- Done (2026-12-03): `src/documents/letters-pdf.js` and `templates/letterhead-logo.png` are deleted; the app pages show the HoldbackPro mark.
 - Remove the **Trade contact** field: Contracts page, `CONTRACT_OVERRIDE_KEYS` in `server/app.js`, and the override keys in `src/core/remote-store.js`.
 - Remove `src/documents/pdf-merge.js` (only the owner letter uses it).
 
@@ -41,10 +38,8 @@ One change: what the app produces. Testable with today's data and one company.
 - Keep each person's name and title on the Setup page: Form 6 asks for the publisher's details.
 - Each contract is its own ConstructConnect submission, so its own publication fee; say so to clients before they sign up.
 
-### Remove every mention of Podium
-- Code and config: `alt="Podium"` / `alt="Podium Developments"` in `src/pages/*.html`.
-- Docs: `CLAUDE.md`, `README.md`, `docs/procore-integration.md`, and `docs/building-new-tools.md` (remove it, or rewrite it without the company).
-- Letters go with the section above. Rebuild `dist/` and check `git grep -i podium` finds nothing.
+### Remove the original company's name and logo
+- Done (2026-12-03): no company logo or name left in code, pages or docs.
 
 ### Tests
 - Per-contract Form 6 values, the Published mark per contract and anniversary, and no package routes.

@@ -757,3 +757,21 @@ test('dev address: sign-in always open there (even with SIGN_IN=off), for DEV_EM
     assert.equal(JSON.parse((await call(DEV, '/api/session', other.cookies)).text).signedIn, false);
   } finally { srv.close(); devDb.flush(); }
 });
+
+test('without Procore keys, local mode (no sign-in, sample data) runs only on localhost', async () => {
+  assert.equal(loadConfig({}).signInOpen, true);
+  assert.equal(loadConfig({ APP_URL: 'http://dev.localhost:3000' }).signInOpen, true);
+  assert.equal(loadConfig({ APP_URL: 'https://holdback.example' }).signInOpen, false);
+  assert.equal(loadConfig({ RENDER: 'true' }).signInOpen, false, 'on Render even if APP_URL is left at its default');
+  assert.equal(loadConfig({ APP_URL: 'https://holdback.example', PROCORE_CLIENT_ID: 'a', PROCORE_CLIENT_SECRET: 'b', SESSION_SECRET: 'e'.repeat(40) }).signInOpen, true);
+  const cfg = loadConfig({ APP_URL: 'https://holdback.example', DATA_DIR: join(dir, 'data-nokeys') });
+  const srv = createServer(createApp({ config: cfg, db: openDb(cfg.dataDir), distDir: join(dir, 'dist') }));
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + srv.address().port;
+  try {
+    const app = await fetch(base + '/contracts.html', { redirect: 'manual' });
+    assert.deepEqual([app.status, app.headers.get('location')], [302, '/']);
+    assert.equal((await (await fetch(base + '/api/session')).json()).signInOpen, false);
+    assert.equal((await fetch(base + '/')).status, 200);
+  } finally { srv.close(); }
+});

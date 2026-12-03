@@ -1,5 +1,5 @@
-// AppBanner – the top banner on every app page: logo, page links, and (with Procore) who is signed in + Sign out.
-// The markup is in each page (so it shows at once); this fills in the logo, the user and the sign-out button,
+// AppBanner – the top banner on every app page: page links, and (with Procore) who is signed in + Sign out.
+// The markup is in each page (so it shows at once); this fills in the user and the sign-out button,
 // adds the Admin link for admins and a "View only" tag for people without edit access.
 //   AppBanner.init(store)   store: LocalStore or RemoteStore (see remote-store.js)
 //   AppBanner.canEdit(store) – may this person change release tracking and contract details? (always true in local mode)
@@ -8,8 +8,6 @@ const AppBanner = {
 
   init(store) {
     const $ = id => document.getElementById(id);
-    const logo = $('letterhead-logo'), img = document.querySelector('.app-banner .brand-logo');
-    if (logo && img) img.src = 'data:image/png;base64,' + logo.textContent.trim();
 
     // The company/project in the URL (from Procore) couldn't be selected – say so under the banner.
     const banner = document.querySelector('.app-banner');

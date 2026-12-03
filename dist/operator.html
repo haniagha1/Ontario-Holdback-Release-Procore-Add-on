@@ -76,8 +76,11 @@ dialog::backdrop { background: rgba(16,24,40,.5); }
 .app-banner { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .app-banner .inner { display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 60px; max-width: 1440px; margin: 0 auto; }
 .app-banner .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); flex-shrink: 0; }
-.app-banner .brand-logo { height: 30px; width: auto; }
-.app-banner .brand span { font-weight: 700; font-size: 15px; padding-left: 12px; border-left: 1px solid var(--line); }
+/* The HoldbackPro mark, as on the public pages */
+.brand-mark { display: inline-block; width: 26px; height: 26px; border-radius: 6px; background: #101418; position: relative; flex: none; }
+.brand-mark::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 6px; background: #ffd84a; border-radius: 2px; }
+.app-banner .brand { gap: 10px; }
+.app-banner .brand span:not(.brand-mark) { font-weight: 800; font-size: 16px; letter-spacing: -.02em; }
 .app-banner .app-project { margin-left: -16px; font-size: 13px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft);
                            padding: 3px 10px; border-radius: 999px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
 .app-banner .app-project[hidden] { display: none; }

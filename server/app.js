@@ -89,7 +89,7 @@ export function createApp({ config, db, distDir }) {
   // The dev address (DEV_URL): the same app and data on a second host, with sign-in always open but only for DEV_EMAILS,
   // its own Procore redirect URI and session cookies, and hidden from search engines.
   const devHost = config.devUrl ? new URL(config.devUrl).host.toLowerCase() : null;
-  const dev = config.devUrl ? createApp({ db, distDir, config: { ...config,
+  const dev = config.devUrl && config.procoreConfigured ? createApp({ db, distDir, config: { ...config,
     appUrl: config.devUrl, redirectUri: config.devUrl + '/auth/callback', secureCookies: config.devUrl.startsWith('https://'),
     signInOpen: true, signInEmails: config.devEmails, noindex: true, devUrl: '', operatorUrl: '' } }) : null;
   // On https the session cookie is SameSite=None + Partitioned so it also works inside Procore's iframe (a third-party

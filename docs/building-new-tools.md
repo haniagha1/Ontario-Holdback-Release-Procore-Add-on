@@ -1,6 +1,6 @@
-# Building a new Podium tool on this template
+# Building a new Procore tool on this template
 
-This app (HoldbackPro) is the reference for how Podium builds internal tools on top of Procore. This guide is for the next agent or developer starting a new tool: what to copy, how the pieces connect, the rules that keep it simple, and the traps we already fell into.
+This app (HoldbackPro) is the reference for building tools on top of Procore. This guide is for the next agent or developer starting a new tool: what to copy, how the pieces connect, the rules that keep it simple, and the traps we already fell into.
 
 Read this first, then skim `server/app.js`, `src/core/remote-store.js` and one page (`src/pages/contracts.html`). That's the whole pattern.
 
@@ -114,7 +114,6 @@ The **Admin page** (`admin.html`) is reusable as-is: the template → permission
 <!-- @css src/pages/base.css -->
 <header class="app-banner">… brand, nav, #app-user …</header>
 <main>…</main>
-<!-- @base64 letterhead-logo templates/letterhead-logo.png -->
 <!-- @js src/core/format.js -->
 <!-- @js src/core/local-store.js -->
 <!-- @js src/core/remote-store.js -->
@@ -132,8 +131,8 @@ The **Admin page** (`admin.html`) is reusable as-is: the template → permission
 - **Build directives** (`scripts/build.mjs`): `<!-- @css path -->`, `<!-- @js path -->`, `<!-- @text id path -->`, `<!-- @base64 id path -->` are replaced with the file contents. Output goes to `dist/`. Run `npm run build` after every page change; `npm start` builds first.
 - **Data access** only through the store (`store.listContracts()`, `store.updateRelease()`, …). `RemoteStore` calls `/api/*`; `LocalStore` implements the same methods on `localStorage`, so pages also work opened from disk with no server. Add a method to both when you add one.
 - **Shared helpers:** `Fmt` (`format.js`) for dates, money, escaping (`Fmt.esc` — escape everything you put in `innerHTML`), file names and downloads.
-- **Documents** are generated in the browser with no libraries: PDFs (`letters-pdf.js`, `form6-pdf.js`), Word by filling a template (`form6-docx.js`), zips (`zip.js`), joining our own PDFs (`pdf-merge.js`). Reuse these patterns before reaching for a library.
-- **Styling:** `base.css` has the Podium/Procore orange tokens, banner, tables, badges, notices, fields. Page-specific CSS goes in the page's `<style>`.
+- **Documents** are generated in the browser with no libraries: PDFs (`form6-pdf.js`), Word by filling a template (`form6-docx.js`), zips (`zip.js`), joining our own PDFs (`pdf-merge.js`). Reuse these patterns before reaching for a library.
+- **Styling:** `base.css` has the Procore orange tokens, the HoldbackPro mark (`.brand-mark`), banner, tables, badges, notices, fields. Page-specific CSS goes in the page's `<style>`.
 
 ---
 

@@ -65,7 +65,6 @@ src/
   documents/
     form6-docx.js     fills the Word template (no libraries)
     form6-pdf.js      draws the filled form as a PDF (no libraries)
-    letters-pdf.js    the release letters to the trade and to the owner, on the letterhead
   bookmarklet/
     form6-prefill.js  runs on the ConstructConnect page: fills fields, attaches the Word file
   pages/
@@ -75,7 +74,6 @@ src/
     contracts.html    contract list; per contract: Form 6 review, PDF, Word, ConstructConnect, Published mark
 templates/
   form6-ca-6-e-2025-11.docx   official Word template
-  letterhead-logo.png         logo for the letters (footer lines are in letters-pdf.js)
 server/
   index.js            npm start – serves dist/ and the API
   app.js              routes: Procore sign-in, data API, sessions
@@ -112,7 +110,6 @@ The app works with **semantic keys** (`owner`, `contractor`, `holdbackAmount`, �
 | The Word template | replace the file in `templates/` (update the name in the pages if it changes); check field positions in `form6-fields.js` | build |
 | The bookmark | `src/bookmarklet/form6-prefill.js` – **bump `VERSION`** so the Setup page asks people to drag it again | build |
 | Where data comes from | implement the `LocalStore` interface (see `local-store.js`, `remote-store.js`) | build |
-| Letter wording or letterhead | `src/documents/letters-pdf.js`, `templates/letterhead-logo.png` | build |
 | Procore mapping or holdback rule | `server/procore/sync.js`, `Form6Model.holdbackFor` in `model.js` | `npm test`, build |
 
 ## Known limits

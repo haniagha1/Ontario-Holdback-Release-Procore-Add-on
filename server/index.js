@@ -25,7 +25,9 @@ server.listen(config.port, () => {
   const emailReady =!!(config.resendApiKey && config.emailFrom && config.signupNotifyTo.length);
   console.log(emailReady ? `Sign-up emails: to ${config.signupNotifyTo.join(', ')}`
     : 'Sign-up emails: off (set RESEND_API_KEY, EMAIL_FROM and SIGNUP_NOTIFY_TO). Sign-ups are still saved.');
-  if (!config.procoreConfigured) console.log('Procore is not configured – pages run in local (browser storage) mode. See .env.example.');
+  if (config.localModeRefused) console.warn('WARNING: Procore is not configured (PROCORE_CLIENT_ID, PROCORE_CLIENT_SECRET), so only the public pages are published. ' +
+                                            'Local mode (no sign-in, sample data) runs only on localhost.');
+  else if (!config.procoreConfigured) console.log('Procore is not configured – pages run in local (browser storage) mode. See .env.example.');
   else console.log(`Procore: ${config.apiUrl} · redirect URI to register: ${config.redirectUri}`);
 });
 const stop = () => { db.flush(); server.close(() => process.exit(0)); };

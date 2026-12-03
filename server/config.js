@@ -50,6 +50,11 @@ export function loadConfig(env = process.env) {
     throw new Error('OPERATOR_URL must be a different address from APP_URL (e.g. https://admin.your-domain.com).');
   }
   config.procoreConfigured = !!(config.clientId && config.clientSecret);
+  // Without Procore keys the pages run in local mode (no sign-in, browser storage, sample data) – only on this computer.
+  // Anywhere else the server publishes only the public pages, as with SIGN_IN=off.
+  const local = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]|[\w.-]+\.localhost)(:\d+)?$/.test(appUrl) && !env.RENDER;
+  config.localModeRefused = !config.procoreConfigured && !local;
+  if (config.localModeRefused) config.signInOpen = false;
   if (config.procoreConfigured && config.sessionSecret.length < 32) {
     throw new Error('SESSION_SECRET must be at least 32 characters (see .env.example).');
   }
