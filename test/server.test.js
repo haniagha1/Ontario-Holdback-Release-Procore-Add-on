@@ -777,3 +777,30 @@ test('without Procore keys, local mode (no sign-in, sample data) runs only on lo
     assert.equal((await fetch(base + '/')).status, 200);
   } finally { srv.close(); }
 });
+
+test('IndexNow: key file served; new or changed public pages submitted once, only from the public https address', async () => {
+  const { INDEXNOW_KEY, submitChangedPages } = await import('../server/indexnow.js');
+  const res = await fetch(appUrl + `/${INDEXNOW_KEY}.txt`);
+  assert.equal(await res.text(), INDEXNOW_KEY);
+  assert.match(await (await fetch(appUrl + '/robots.txt')).text(), new RegExp(`Allow: /${INDEXNOW_KEY}\.txt`));
+
+  const sent = [];
+  const fetchImpl = async (u, opts) => { sent.push([u, JSON.parse(opts.body)]); return { status: 202 }; };
+  const testDb = { data: {}, save() {} };
+  const cfg = { appUrl: 'https://holdback.example', indexNowUrl: 'https://indexnow.test/indexnow', noindex: false };
+  const pages = [{ path: '/', updated: '2026-12-01' }, { path: '/a.html', updated: '2026-12-01' }];
+  assert.equal((await submitChangedPages({ config: cfg, db: testDb, pages, fetchImpl })).submitted, 2);
+  assert.deepEqual(sent[0], ['https://indexnow.test/indexnow', { host: 'holdback.example', key: INDEXNOW_KEY,
+    keyLocation: `https://holdback.example/${INDEXNOW_KEY}.txt`, urlList: ['https://holdback.example/', 'https://holdback.example/a.html'] }]);
+  assert.equal((await submitChangedPages({ config: cfg, db: testDb, pages, fetchImpl })).submitted, 0, 'nothing changed');
+  pages[1].updated = '2026-12-05';
+  assert.equal((await submitChangedPages({ config: cfg, db: testDb, pages, fetchImpl })).submitted, 1);
+  assert.deepEqual(sent[1][1].urlList, ['https://holdback.example/a.html']);
+  // Not from local or dev addresses; a refusal keeps the pages to try again next time.
+  assert.equal((await submitChangedPages({ config: { ...cfg, appUrl: 'http://localhost:3000' }, db: { data: {}, save() {} }, pages, fetchImpl })).skipped, true);
+  assert.equal((await submitChangedPages({ config: { ...cfg, noindex: true }, db: { data: {}, save() {} }, pages, fetchImpl })).skipped, true);
+  const failing = { data: {}, save() {} };
+  await assert.rejects(submitChangedPages({ config: cfg, db: failing, pages, fetchImpl: async () => ({ status: 403 }) }), /403/);
+  assert.deepEqual(failing.data.indexNow, {});
+  assert.equal(sent.length, 2);
+});

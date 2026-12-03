@@ -28,6 +28,7 @@ export function loadConfig(env = process.env) {
     emailFrom: (env.EMAIL_FROM || '').trim(),
     signupNotifyTo: String(env.SIGNUP_NOTIFY_TO || '').split(',').map(s => s.trim()).filter(Boolean),
     secureCookies: appUrl.startsWith('https://'),
+    indexNowUrl: env.INDEXNOW_URL || 'https://api.indexnow.org/indexnow',   // see server/indexnow.js
     // The operator console (server/operator.js): its own address, e.g. https://admin.holdbackpro.ca, and who may sign in
     // to it (emails, comma-separated; each gets a one-time sign-in link by email). Off unless OPERATOR_URL is set.
     operatorUrl: (env.OPERATOR_URL || '').trim().replace(/\/+$/, ''),

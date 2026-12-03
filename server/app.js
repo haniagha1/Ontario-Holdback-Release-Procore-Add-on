@@ -8,6 +8,7 @@ import { ProcoreClient, ProcoreError } from './procore/client.js';
 import { listCompanies, listProjects, syncProject } from './procore/sync.js';
 import { makeMailer } from './email.js';
 import { createOperator } from './operator.js';
+import { INDEXNOW_KEY } from './indexnow.js';
 
 const COOKIE = 'form6_sid';
 const SESSION_IDLE_MS = 14 * 24 * 3600 * 1000;
@@ -38,7 +39,7 @@ const SIGNUP_MAX = 10_000;
 const SIGNUP_PROJECTS = ['1–5', '6–20', '21–50', 'More than 50'];   // the landing page's Number of Projects choices
 // Public pages, listed for search engines (robots.txt, sitemap.xml); the app pages behind sign-in are not.
 // `updated` is the sitemap's lastmod: change it when the page's content changes.
-const PUBLIC_PAGES = [
+export const PUBLIC_PAGES = [
   { path: '/', updated: '2026-12-03' },
   { path: '/annual-holdback-release.html', updated: '2026-12-03' },
   { path: '/holdback-release-january-2027.html', updated: '2026-12-03' },
@@ -65,7 +66,7 @@ const ASSETS = {
   '/og.png': ['og.png', 'image/png'],
 };
 // What the server answers while sign-in is closed (SIGN_IN=off); every other page goes to the landing page.
-const LANDING_ONLY = new Set(['GET /index.html', 'GET /robots.txt', 'GET /sitemap.xml', 'GET /api/session', 'POST /api/updates',
+const LANDING_ONLY = new Set(['GET /index.html', 'GET /robots.txt', `GET /${INDEXNOW_KEY}.txt`, 'GET /sitemap.xml', 'GET /api/session', 'POST /api/updates',
   ...PUBLIC_PAGES.map(p => 'GET ' + p.path), ...Object.keys(ASSETS).map(p => 'GET ' + p)]);
 const PHONE_RE = /^\+?[\d\s().-]{7,20}(\s*(x|ext\.?)\s*\d{1,6})?$/i;   // optional on the sign-up form; extensions allowed
 const EMAIL_RE =/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
@@ -360,8 +361,13 @@ export function createApp({ config, db, distDir }) {
     'GET /robots.txt': async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
       if (config.noindex) return res.end('User-agent: *\nDisallow: /\n');   // the dev address
-      res.end('User-agent: *\n' + [...PUBLIC_PAGES.map(p => p.path === '/' ? '/$' : p.path), ...Object.keys(ASSETS)].map(p => `Allow: ${p}\n`).join('') +
+      res.end('User-agent: *\n' + [...PUBLIC_PAGES.map(p => p.path === '/' ? '/$' : p.path), ...Object.keys(ASSETS), `/${INDEXNOW_KEY}.txt`].map(p => `Allow: ${p}\n`).join('') +
         `Disallow: /\nSitemap: ${config.appUrl}/sitemap.xml\n`);
+    },
+    // IndexNow key file (server/indexnow.js).
+    [`GET /${INDEXNOW_KEY}.txt`]: async (req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(INDEXNOW_KEY);
     },
     'GET /sitemap.xml': async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });

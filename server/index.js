@@ -4,7 +4,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.js';
 import { openDb } from './db.js';
-import { createApp } from './app.js';
+import { createApp, PUBLIC_PAGES } from './app.js';
+import { submitChangedPages } from './indexnow.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const config = loadConfig();
@@ -30,6 +31,10 @@ server.listen(config.port, () => {
   else if (!config.procoreConfigured) console.log('Procore is not configured – pages run in local (browser storage) mode. See .env.example.');
   else console.log(`Procore: ${config.apiUrl} · redirect URI to register: ${config.redirectUri}`);
 });
+// Tell search engines (IndexNow) about new or changed public pages, once the server is up and the key file is reachable.
+setTimeout(() => submitChangedPages({ config, db, pages: PUBLIC_PAGES })
+  .then(r => { if (r.submitted) console.log(`IndexNow: submitted ${r.submitted} page(s)`); })
+  .catch(err => console.error('IndexNow failed:', err.message)), 15_000).unref();
 const stop = () => { db.flush(); server.close(() => process.exit(0)); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
