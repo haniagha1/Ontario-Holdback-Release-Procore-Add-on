@@ -94,6 +94,9 @@ before(async () => {
   mkdirSync(join(dir, 'dist'));
   writeFileSync(join(dir, 'dist', 'contracts.html'), '<!doctype html><title>contracts</title>');
   writeFileSync(join(dir, 'dist', 'index.html'), '<!doctype html><title>landing</title>');
+  writeFileSync(join(dir, 'dist', 'annual-holdback-release.html'), '<!doctype html><title>construction act</title>');
+  writeFileSync(join(dir, 'dist', 'procore-integration.html'), '<!doctype html><title>procore integration</title>');
+  writeFileSync(join(dir, 'dist', 'pricing.html'), '<!doctype html><title>pricing</title>');
   app = createServer((req, res) => handler(req, res));
   await new Promise(r => app.listen(0, '127.0.0.1', r));
   appUrl = 'http://127.0.0.1:' + app.address().port;
@@ -561,6 +564,12 @@ test('SIGN_IN=off publishes only the landing page and the sign-up form', async (
     const get = path => fetch(base + path, { redirect: 'manual' });
     assert.equal((await get('/')).status, 200);
     assert.equal((await (await get('/api/session')).json()).signInOpen, false);
+    for (const path of ['/annual-holdback-release.html', '/procore-integration.html', '/pricing.html']) {
+      assert.equal((await get(path)).status, 200, path);
+      assert.ok((await (await get('/robots.txt')).text()).includes('Allow: ' + path), path);
+      assert.ok((await (await get('/sitemap.xml')).text()).includes(path + '</loc>'), path);
+    }
+    assert.match(await (await get('/robots.txt')).text(), /Sitemap: .*\/sitemap\.xml/);
     for (const path of ['/auth/login', '/contracts.html', '/setup.html']) {
       const res = await get(path);
       assert.equal(res.status, 302, path);

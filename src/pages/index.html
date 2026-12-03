@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HoldbackPro – Ontario Holdback Release for Procore</title>
-<meta name="description" content="Release each contract's holdback on its anniversary, with a Form 6 built from your Procore commitments.">
+<title>HoldbackPro – Ontario Annual Holdback Release for Procore</title>
+<meta name="description" content="Ontario's annual holdback release, done from Procore: track each contract's anniversary and prepare its Form 6 from your Procore commitments and payments.">
+<link rel="canonical" href="https://holdbackpro.ca/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://holdbackpro.ca/">
+<meta property="og:site_name" content="HoldbackPro">
+<meta property="og:title" content="HoldbackPro – Ontario Annual Holdback Release for Procore">
+<meta property="og:description" content="Track each contract's anniversary and prepare its Form 6 from Procore.">
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "HoldbackPro", "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web", "description": "Ontario annual holdback release for Procore: contract anniversaries, holdback owing and Form 6 notices." }
+</script>
 <style>
   :root { --bg: #fff; --ink: #101418; --soft: #4a5562; --line: #dfe3e8; --alt: #f3f5f7; --yel: #ffd84a; --bar: #c9d0d8; --ok: #0a7a4b; --red: #b3261e; }
   * { box-sizing: border-box; min-width: 0; }
@@ -19,6 +29,7 @@
   .mark::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 6px; background: var(--yel); border-radius: 2px; }
   nav .links { display: flex; gap: 20px; align-items: center; font-weight: 600; font-size: 15px; flex-wrap: wrap; }
   nav .links a.text { text-decoration: none; }
+  nav .links a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--yel); text-underline-offset: 6px; }
   [hidden] { display: none !important; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 8px; background: var(--ink); color: #fff;
          font: 700 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; }
@@ -103,6 +114,18 @@
   .feat div { padding: 18px 0; border-bottom: 1px solid var(--line); }
   .feat b { display: block; font-size: 18px; margin-bottom: 2px; }
   .feat span { color: var(--soft); }
+  .who-for .wrap { display: grid; gap: clamp(28px, 4vw, 64px); align-items: start; }
+  @media (min-width: 900px) { .who-for .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  .who-for h2 { margin-bottom: 14px; }
+  .badge { display: inline-block; background: var(--yel); font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+  .who-for p { color: var(--soft); font-size: 17px; max-width: 32em; margin: 0 0 24px; }
+  .roles { display: flex; gap: 10px; flex-wrap: wrap; }
+  .more { display: inline-block; margin-top: 20px; font-weight: 700; }
+  .roles span { border: 2px solid var(--ink); border-radius: 8px; padding: 8px 14px; font-weight: 700; }
+  .saves { display: grid; gap: 0 clamp(20px, 3vw, 40px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+  .saves div { padding: 16px 0; border-top: 3px solid var(--ink); }
+  .saves b { display: block; font-size: 18px; margin-bottom: 2px; }
+  .saves span { color: var(--soft); }
   .signup { background: var(--yel); }
   .signup .wrap { display: grid; gap: 28px; align-items: start; }
   @media (min-width: 900px) { .signup .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
@@ -127,8 +150,11 @@
   <div class="wrap">
     <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
     <div class="links">
-      <a class="text" href="#how">How It Works</a>
-      <a class="text" href="#updates">Sign Up for Updates</a>
+      <a class="text" href="/#how">How It Works</a>
+      <a class="text" href="/annual-holdback-release.html">Construction Act Changes</a>
+      <a class="text" href="/procore-integration.html">Procore Integration</a>
+      <a class="text" href="/pricing.html">Pricing</a>
+      <a class="btn sm" href="/#updates">Sign Up for Updates</a>
       <a class="btn sm" id="go" href="/auth/login?returnTo=/contracts.html" hidden>Sign in with Procore</a>
     </div>
   </div>
@@ -150,6 +176,24 @@
     </div>
   </div>
 </header>
+
+<section class="band alt who-for" id="who">
+  <div class="wrap">
+    <div>
+      <span class="badge">Starting January 2027</span>
+      <h2>Who It's For</h2>
+      <p>Annual release means every contract's holdback comes due on its own anniversary, every year. HoldbackPro tracks those dates and prepares each Form 6 from what's already in Procore.</p>
+      <div class="roles"><span>Owners</span><span>Construction Managers</span><span>General Contractors</span></div>
+      <a class="more" href="/annual-holdback-release.html">The Construction Act Changes →</a>
+    </div>
+    <div class="saves">
+      <div><b>No Date Tracking</b><span>Every contract's anniversary, found for you.</span></div>
+      <div><b>No Holdback Math</b><span>Holdback owing, from Procore commitments and payments.</span></div>
+      <div><b>No Form 6 Prep</b><span>Filled in for each contract, ready to publish.</span></div>
+      <div><b>No Spreadsheets</b><span>One list of contracts due, across your projects.</span></div>
+    </div>
+  </div>
+</section>
 
 <section class="band" id="how">
   <div class="wrap">
@@ -196,7 +240,7 @@
 
 <section class="band alt">
   <div class="wrap">
-    <h2>Built for Ontario Contractors</h2>
+    <h2>Built for Ontario Owners, Construction Managers and General Contractors</h2>
     <div class="feat">
       <div><b>Form 6 Per Contract</b><span>Generated from Procore commitments and payments.</span></div>
       <div><b>Annual Release</b><span>Each contract released on its own anniversary.</span></div>
@@ -210,7 +254,7 @@
   <div class="wrap">
     <div>
       <h2>Sign Up for Updates</h2>
-      <p>Launch news and early access for Ontario general contractors.</p>
+      <p>Launch news and early access for Ontario owners, construction managers and general contractors.</p>
     </div>
     <div id="formbox">
       <form id="signup" novalidate>
@@ -228,7 +272,7 @@
 <footer class="band">
   <div class="wrap">
     <span><b>HoldbackPro</b> · Ontario Holdback Release for Procore</span>
-    <span>holdbackpro.ca</span>
+    <span><a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html">Pricing</a> · holdbackpro.ca</span>
   </div>
 </footer>
 

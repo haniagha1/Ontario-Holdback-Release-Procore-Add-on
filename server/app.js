@@ -35,7 +35,10 @@ const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
 const SIGNUP_PER_WINDOW = 100;
 const SIGNUP_MAX = 10_000;
 // What the server answers while sign-in is closed (SIGN_IN=off); every other page goes to the landing page.
-const LANDING_ONLY = new Set(['GET /', 'GET /index.html', 'GET /api/session', 'POST /api/updates']);
+// Public pages, listed for search engines (robots.txt, sitemap.xml); the app pages behind sign-in are not.
+const PUBLIC_PAGES = ['/', '/annual-holdback-release.html', '/procore-integration.html', '/pricing.html'];
+const LANDING_ONLY = new Set(['GET /index.html', 'GET /robots.txt', 'GET /sitemap.xml', 'GET /api/session', 'POST /api/updates',
+  ...PUBLIC_PAGES.map(p => 'GET ' + p)]);
 const EMAIL_RE =/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 // Bump when server/procore/sync.js starts producing new or different contract data, so cached projects re-sync.
 //   2: released retainage per invoice   3: commitment type
@@ -317,6 +320,17 @@ export function createApp({ config, db, distDir }) {
 
   // ---------- routes ----------
   const routes = {
+    // Search engines: index the public pages only.
+    'GET /robots.txt': async (req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('User-agent: *\n' + PUBLIC_PAGES.map(p => `Allow: ${p === '/' ? '/$' : p}\n`).join('') +
+        `Disallow: /\nSitemap: ${config.appUrl}/sitemap.xml\n`);
+    },
+    'GET /sitemap.xml': async (req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+      res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        PUBLIC_PAGES.map(p => `  <url><loc>${config.appUrl}${p}</loc></url>\n`).join('') + '</urlset>\n');
+    },
     'GET /auth/login': async (req, res, url) => {
       if (!config.procoreConfigured) throw new HttpError(503, 'Procore is not configured on this server (see .env.example).');
       const sess = readSession(req) || newSession(res);

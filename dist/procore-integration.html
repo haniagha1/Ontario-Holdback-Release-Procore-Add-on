@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procore Integration – How HoldbackPro Connects to Procore | HoldbackPro</title>
+<meta name="description" content="HoldbackPro reads your contracts and holdback straight from Procore. Project and contract data stays in Procore, so there is no duplicate data entry.">
+<link rel="canonical" href="https://holdbackpro.ca/procore-integration.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HoldbackPro">
+<meta property="og:url" content="https://holdbackpro.ca/procore-integration.html">
+<meta property="og:title" content="How HoldbackPro Connects to Procore">
+<meta property="og:description" content="Contracts and holdback read straight from Procore. No duplicate data entry.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "What does HoldbackPro read from Procore?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Projects, commitment contracts (subcontracts and purchase orders) and approved subcontractor invoices. The holdback on each Form 6 comes from the retainage held on the contract's approved invoices up to its anniversary." } },
+    { "@type": "Question", "name": "Does HoldbackPro change anything in Procore?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. HoldbackPro only reads from Procore. Procore stays the system of record for projects, contracts and invoices." } },
+    { "@type": "Question", "name": "Who can see what in HoldbackPro?",
+      "acceptedAnswer": { "@type": "Answer", "text": "People sign in with their own Procore account and see only the companies and projects they can see in Procore." } }
+  ]
+}
+</script>
+<style>
+  :root { --bg: #fff; --ink: #101418; --soft: #4a5562; --line: #dfe3e8; --alt: #f3f5f7; --yel: #ffd84a; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+  a { color: inherit; }
+  .band { padding: clamp(28px, 4vw, 64px) max(5vw, 16px); }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .narrow { max-width: 820px; }
+  nav.band { padding-block: 18px; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .mark { width: 26px; height: 26px; border-radius: 6px; background: var(--ink); position: relative; flex: none; }
+  .mark::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 6px; background: var(--yel); border-radius: 2px; }
+  nav .links { display: flex; gap: 20px; align-items: center; font-weight: 600; font-size: 15px; flex-wrap: wrap; }
+  nav .links a.text { text-decoration: none; }
+  nav .links a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--yel); text-underline-offset: 6px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 8px; background: var(--ink); color: #fff;
+         font: 700 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-decoration: none; white-space: nowrap; }
+  .btn:hover { opacity: .88; }
+  .btn.sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+  .badge { display: inline-block; background: var(--yel); font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
+  h1 { font-size: clamp(38px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 16px; font-weight: 800; }
+  .lede { color: var(--soft); font-size: 18px; margin: 0; }
+  h2 { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 22px; font-weight: 800; }
+  .alt { background: var(--alt); }
+  ul.list { margin: 0; padding: 0; list-style: none; }
+  ul.list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  ul.list b { display: block; font-size: 18px; }
+  ul.list span { color: var(--soft); }
+  .flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: stretch; }
+  .flow .box { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 16px; }
+  .flow .box.hp { background: var(--yel); }
+  .flow b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .flow ul { margin: 0; padding-left: 18px; color: var(--soft); font-size: 15px; }
+  .flow .hp ul { color: var(--ink); }
+  .flow .arr { align-self: center; font-size: 28px; font-weight: 800; }
+  @media (max-width: 760px) { .flow { grid-template-columns: minmax(0, 1fr); } .flow .arr { justify-self: center; transform: rotate(90deg); } }
+  .two { display: grid; gap: clamp(24px, 4vw, 56px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); }
+  .two h3 { font-size: 20px; margin: 0 0 6px; }
+  .cta-band { background: var(--yel); }
+  .cta-band .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .cta-band h2 { margin: 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; color: var(--soft); font-size: 14px; }
+  footer b { color: var(--ink); }
+  @media (max-width: 600px) { nav a.text { display: none; } }
+</style>
+</head>
+<body>
+<nav class="band">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
+    <div class="links">
+      <a class="text" href="/#how">How It Works</a>
+      <a class="text" href="/annual-holdback-release.html">Construction Act Changes</a>
+      <a class="text" href="/procore-integration.html" aria-current="page">Procore Integration</a>
+      <a class="text" href="/pricing.html">Pricing</a>
+      <a class="btn sm" href="/#updates">Sign Up for Updates</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<header class="band">
+  <div class="wrap narrow">
+    <span class="badge">Procore Integration</span>
+    <h1>Your Data Stays in Procore</h1>
+    <p class="lede">HoldbackPro reads contracts and holdback straight from Procore. Nothing to re-enter, nothing to keep in sync.</p>
+  </div>
+</header>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>How It Connects</h2>
+    <div class="flow">
+      <div class="box"><b>Procore</b><ul><li>Projects</li><li>Subcontracts and purchase orders</li><li>Approved subcontractor invoices</li></ul></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box hp"><b>HoldbackPro</b><ul><li>Each contract's anniversary</li><li>Holdback held at that date</li><li>Contracts due for release</li></ul></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box"><b>Form 6</b><ul><li>One per contract, per year</li><li>PDF or Word</li><li>Ready to publish</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap narrow">
+    <h2>No Duplicate Data Entry</h2>
+    <ul class="list">
+      <li><b>Contracts From Commitments</b><span>Contractor, contract number, contract date and value, from your executed commitments.</span></li>
+      <li><b>Holdback From Invoices</b><span>Retainage held on approved invoices up to each anniversary.</span></li>
+      <li><b>Always Current</b><span>Sync a project any time to pick up new contracts and invoices.</span></li>
+      <li><b>Entered Once</b><span>Details Procore doesn't hold, like the owner and land registry office, are entered once per project.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h3>Read-Only</h3>
+      <p>HoldbackPro never changes your Procore data. Procore stays your system of record.</p>
+    </div>
+    <div>
+      <h3>Your Procore Sign-In</h3>
+      <p>Everyone signs in with their own Procore account, and sees only the companies and projects they can in Procore.</p>
+    </div>
+    <div>
+      <h3>Inside Procore</h3>
+      <p>Runs as a tool in your Procore project, or in its own tab.</p>
+    </div>
+    <div>
+      <h3>Release History</h3>
+      <p>Which contracts have been released each year, shared across your company.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band cta-band">
+  <div class="wrap narrow">
+    <h2>Ready for January 2027</h2>
+    <a class="btn" href="/#updates">Sign Up for Updates</a>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span><b>HoldbackPro</b> · Ontario Holdback Release for Procore</span>
+    <span><a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html">Pricing</a> · holdbackpro.ca</span>
+  </div>
+</footer>
+</body>
+</html>
