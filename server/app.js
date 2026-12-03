@@ -88,7 +88,7 @@ export function createApp({ config, db, distDir }) {
     const oneLine = v => String(v).replace(/[\r\n]+/g, ' ');
     mailer({
       to: config.signupNotifyTo,
-      subject: `New HoldbackPro sign-up: ${oneLine(s.name)}${s.company ? ' – ' + oneLine(s.company) : ''}`,
+      subject: `New HoldbackPro demo request: ${oneLine(s.name)}${s.company ? ' – ' + oneLine(s.company) : ''}`,
       text: `Name: ${oneLine(s.name)}\nCompany: ${oneLine(s.company) || '–'}\nEmail: ${s.email}\nPhone: ${oneLine(s.phone || '–')}\nProjects: ${s.projects || '–'}\nSigned up: ${s.createdAt}\n`
         + (s.message ? `\nTell us more:\n${s.message}\n` : '')
     }).catch(err => console.error('Sign-up email failed:', err.message));

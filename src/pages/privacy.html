@@ -121,19 +121,19 @@
   plausible.init()
 </script>
 <script>
-  // Analytics events: sign-up buttons, email links and Sign in with Procore.
+  // Analytics events: demo request buttons, email links and Sign in with Procore.
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     const h = a.getAttribute('href');
-    if (/#updates$/.test(h)) plausible('Sign Up Click');
+    if (/#updates$/.test(h)) plausible('Demo Request Click');
     else if (h.startsWith('mailto:')) plausible('Email Click');
     else if (h.startsWith('/auth/login')) plausible('Sign In Click');
   });
 </script>
 </head>
 <body>
-<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>
+<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Request a Demo</a></div>
 <nav class="band">
   <div class="wrap">
     <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
@@ -158,7 +158,7 @@
       <a class="text" href="/procore-integration.html">Procore Integration</a>
       <a class="text" href="/pricing.html">Pricing</a>
       <a class="text" href="/about.html">About</a>
-      <a class="btn sm" href="/#updates">Sign Up for Updates</a>
+      <a class="btn sm" href="/#updates">Request a Demo</a>
     </div>
   </div>
 </nav>
@@ -177,7 +177,7 @@
     <p>This policy explains how <span class="entity">Essenz Labs</span> ("HoldbackPro", "we", "us") collects, uses and protects personal information when you visit holdbackpro.ca or use the HoldbackPro application (the "Service"). We handle personal information in line with Canada's <i>Personal Information Protection and Electronic Documents Act</i> (PIPEDA).</p>
 
     <h2>Information We Collect</h2>
-    <h3>When You Sign Up for Updates</h3>
+    <h3>When You Request a Demo</h3>
     <p>Your name and email address, and when you signed up. Optionally, your company, phone number, number of projects and anything else you tell us.</p>
     <h3>When You Sign In With Procore</h3>
     <ul>
@@ -199,7 +199,7 @@
     <ul>
       <li>To provide the Service: showing contracts due for release, working out holdback and preparing Form 6 notices.</li>
       <li>To control access, based on your Procore permissions and your company's role settings.</li>
-      <li>To send launch news and updates you asked for, and to respond to your enquiries.</li>
+      <li>To arrange the demo you asked for, send product updates, and respond to your enquiries.</li>
       <li>To keep the Service secure, fix problems and improve it.</li>
     </ul>
     <p>We don't sell personal information and we don't use it for advertising.</p>
@@ -209,7 +209,7 @@
     <ul>
       <li><b>A cloud hosting provider</b>: hosting of the Service and its data.</li>
       <li><b>Procore</b>: sign-in and the project data the Service reads, under your agreement with Procore.</li>
-      <li><b>An email delivery provider</b>: delivery of email notifications about update sign-ups.</li>
+      <li><b>An email delivery provider</b>: delivery of email notifications about demo requests.</li>
       <li><b>A website analytics provider</b>: cookieless visit statistics for the public website.</li>
       <li><b>A content delivery network</b>: delivers a PDF viewer script when the Service runs inside Procore, which receives your browser's IP address.</li>
     </ul>
@@ -222,7 +222,7 @@
     <p>The Service uses HTTPS, encrypts Procore access tokens at rest, uses secure session cookies, reads Procore with each user's own permissions, and never writes to Procore. See <a href="/security.html">Security &amp; Data</a> for details. No system is completely secure, but we work to protect your information and will notify you and the authorities as the law requires if a breach creates a real risk of significant harm.</p>
 
     <h2>How Long We Keep It</h2>
-    <p>We keep account and project information while your company uses the Service, and update sign-ups until you ask us to remove you. Signing out revokes and deletes your Procore access token. When a company stops using the Service, or on request, we delete its information unless we must keep it by law.</p>
+    <p>We keep account and project information while your company uses the Service, and demo requests until you ask us to remove you. Signing out revokes and deletes your Procore access token. When a company stops using the Service, or on request, we delete its information unless we must keep it by law.</p>
 
     <h2>Your Choices and Rights</h2>
     <ul>

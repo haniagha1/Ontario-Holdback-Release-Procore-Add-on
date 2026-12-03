@@ -195,19 +195,19 @@
   plausible.init()
 </script>
 <script>
-  // Analytics events: sign-up buttons, email links and Sign in with Procore.
+  // Analytics events: demo request buttons, email links and Sign in with Procore.
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     const h = a.getAttribute('href');
-    if (/#updates$/.test(h)) plausible('Sign Up Click');
+    if (/#updates$/.test(h)) plausible('Demo Request Click');
     else if (h.startsWith('mailto:')) plausible('Email Click');
     else if (h.startsWith('/auth/login')) plausible('Sign In Click');
   });
 </script>
 </head>
 <body>
-<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>
+<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Request a Demo</a></div>
 <nav class="band">
   <div class="wrap">
     <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
@@ -232,7 +232,7 @@
       <a class="text" href="/procore-integration.html">Procore Integration</a>
       <a class="text" href="/pricing.html">Pricing</a>
       <a class="text" href="/about.html">About</a>
-      <a class="btn sm" href="/#updates">Sign Up for Updates</a>
+      <a class="btn sm" href="/#updates">Request a Demo</a>
       <a class="btn sm" id="go" href="/auth/login?returnTo=/contracts.html" hidden>Sign in with Procore</a>
     </div>
   </div>
@@ -245,7 +245,7 @@
       <h1>Annual Holdback Release for Procore</h1>
       <p class="tag">Built for Ontario's Construction Act</p>
       <p class="lede">Release each contract's holdback on its anniversary, with a Form 6 built from the commitments already in Procore.</p>
-      <div class="cta"><a class="btn" href="#updates">Sign Up for Updates</a></div>
+      <div class="cta"><a class="btn" href="#updates">Request a Demo</a></div>
       <p class="go-note" id="go-note"></p>
     </div>
     <div class="field">
@@ -350,8 +350,8 @@
 <section class="band signup" id="updates">
   <div class="wrap">
     <div>
-      <h2>Sign Up for Updates</h2>
-      <p>Launch news and early access for Ontario owners, construction managers and general contractors.</p>
+      <h2>Request a Demo</h2>
+      <p>See HoldbackPro with your own Procore data. For Ontario owners, construction managers and general contractors.</p>
     </div>
     <div id="formbox">
       <form id="signup" novalidate>
@@ -364,7 +364,7 @@
         </select></label>
         <label for="su-message"><span class="lbl">Tell Us More<small>Optional</small></span><textarea id="su-message" name="message" rows="4" maxlength="2000"></textarea></label>
         <div class="hp" aria-hidden="true"><label for="su-website">Website<input id="su-website" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn" id="su-go" type="submit">Sign Up</button>
+        <button class="btn" id="su-go" type="submit">Request Demo</button>
         <p class="msg" id="su-msg" role="status" hidden></p>
       </form>
     </div>
@@ -467,7 +467,7 @@
     new IntersectionObserver(es => { if (es[0].isIntersecting && !started) { started = true; play(0); } }).observe(win);
   }
 
-  // ---------- sign up for updates ----------
+  // ---------- request a demo ----------
   const f = $('signup'), msg = $('su-msg');
   const say = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); msg.hidden = false; };
   f.addEventListener('submit', async e => {
@@ -482,13 +482,13 @@
       const out = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(out.error || 'Could not sign you up. Try again.');
       const done = document.createElement('div');
-      if (window.plausible) plausible('Sign Up', { props: { projects: body.projects || 'Not given' } });
+      if (window.plausible) plausible('Demo Request', { props: { projects: body.projects || 'Not given' } });
       done.className = 'done';
-      done.innerHTML = '<b>You\'re on the list.</b><span>We\'ll be in touch before launch.</span>';
+      done.innerHTML = '<b>Thanks, We\'ll Be in Touch</b><span>We\'ll email you to book a time.</span>';
       $('formbox').replaceChildren(done);
     } catch (err) {
       $('su-go').disabled = false;
-      say(/^https?:$/.test(location.protocol) ? err.message : 'Sign-ups need the HoldbackPro server.', true);
+      say(/^https?:$/.test(location.protocol) ? err.message : 'Demo requests need the HoldbackPro server.', true);
     }
   });
 

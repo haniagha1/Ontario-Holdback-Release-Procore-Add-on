@@ -161,19 +161,19 @@
   plausible.init()
 </script>
 <script>
-  // Analytics events: sign-up buttons, email links and Sign in with Procore.
+  // Analytics events: demo request buttons, email links and Sign in with Procore.
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     const h = a.getAttribute('href');
-    if (/#updates$/.test(h)) plausible('Sign Up Click');
+    if (/#updates$/.test(h)) plausible('Demo Request Click');
     else if (h.startsWith('mailto:')) plausible('Email Click');
     else if (h.startsWith('/auth/login')) plausible('Sign In Click');
   });
 </script>
 </head>
 <body>
-<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>
+<div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Request a Demo</a></div>
 <nav class="band">
   <div class="wrap">
     <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
@@ -198,7 +198,7 @@
       <a class="text" href="/procore-integration.html">Procore Integration</a>
       <a class="text" href="/pricing.html">Pricing</a>
       <a class="text" href="/about.html">About</a>
-      <a class="btn sm" href="/#updates">Sign Up for Updates</a>
+      <a class="btn sm" href="/#updates">Request a Demo</a>
     </div>
   </div>
 </nav>
@@ -320,7 +320,7 @@
 <section class="band cta-band">
   <div class="wrap narrow">
     <h2>Ready for January 2027</h2>
-    <a class="btn" href="/#updates">Sign Up for Updates</a>
+    <a class="btn" href="/#updates">Request a Demo</a>
   </div>
 </section>
 
