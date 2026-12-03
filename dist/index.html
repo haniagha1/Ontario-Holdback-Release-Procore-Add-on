@@ -159,6 +159,8 @@
   input, select, textarea { font: 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 12px 14px; border: 1.5px solid #b9c1ca; border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
   textarea { resize: vertical; min-height: 6em; }
   select:focus-visible, textarea:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+  .lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .lbl small { font-weight: 500; font-size: 13px; color: var(--soft); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   form .btn { width: 100%; }
   form .btn[disabled] { opacity: .55; cursor: default; }
@@ -352,13 +354,14 @@
     </div>
     <div id="formbox">
       <form id="signup" novalidate>
-        <label for="su-name">Name<input id="su-name" name="name" autocomplete="name" maxlength="120" required></label>
-        <label for="su-company">Company<input id="su-company" name="company" autocomplete="organization" maxlength="160"></label>
-        <label for="su-email">Email<input id="su-email" name="email" type="email" autocomplete="email" maxlength="200" required></label>
-        <label for="su-projects">Number of Projects<select id="su-projects" name="projects">
+        <label for="su-name"><span class="lbl">Name<small>Required</small></span><input id="su-name" name="name" autocomplete="name" maxlength="120" required></label>
+        <label for="su-company"><span class="lbl">Company<small>Optional</small></span><input id="su-company" name="company" autocomplete="organization" maxlength="160"></label>
+        <label for="su-email"><span class="lbl">Email<small>Required</small></span><input id="su-email" name="email" type="email" autocomplete="email" maxlength="200" required></label>
+        <label for="su-phone"><span class="lbl">Phone<small>Optional</small></span><input id="su-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+        <label for="su-projects"><span class="lbl">Number of Projects<small>Optional</small></span><select id="su-projects" name="projects">
           <option value="">Select</option><option>1–5</option><option>6–20</option><option>21–50</option><option>More than 50</option>
         </select></label>
-        <label for="su-message">Tell Us More<textarea id="su-message" name="message" rows="4" maxlength="2000"></textarea></label>
+        <label for="su-message"><span class="lbl">Tell Us More<small>Optional</small></span><textarea id="su-message" name="message" rows="4" maxlength="2000"></textarea></label>
         <div class="hp" aria-hidden="true"><label for="su-website">Website<input id="su-website" name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn" id="su-go" type="submit">Sign Up</button>
         <p class="msg" id="su-msg" role="status" hidden></p>
@@ -469,8 +472,9 @@
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const body = { name: $('su-name').value.trim(), company: $('su-company').value.trim(), email: $('su-email').value.trim(),
-      projects: $('su-projects').value, message: $('su-message').value.trim(), website: $('su-website').value };
+      phone: $('su-phone').value.trim(), projects: $('su-projects').value, message: $('su-message').value.trim(), website: $('su-website').value };
     if (!body.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) { say('Enter your name and a valid email.', true); return; }
+    if (body.phone && !/^\+?[\d\s().-]{7,20}(\s*(x|ext\.?)\s*\d{1,6})?$/i.test(body.phone)) { say('Enter a valid phone number, or leave it blank.', true); return; }
     $('su-go').disabled = true; say('Saving…');
     try {
       const r = await fetch('/api/updates', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

@@ -67,6 +67,7 @@ const ASSETS = {
 // What the server answers while sign-in is closed (SIGN_IN=off); every other page goes to the landing page.
 const LANDING_ONLY = new Set(['GET /index.html', 'GET /robots.txt', 'GET /sitemap.xml', 'GET /api/session', 'POST /api/updates',
   ...PUBLIC_PAGES.map(p => 'GET ' + p.path), ...Object.keys(ASSETS).map(p => 'GET ' + p)]);
+const PHONE_RE = /^\+?[\d\s().-]{7,20}(\s*(x|ext\.?)\s*\d{1,6})?$/i;   // optional on the sign-up form; extensions allowed
 const EMAIL_RE =/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 // Bump when server/procore/sync.js starts producing new or different contract data, so cached projects re-sync.
 //   2: released retainage per invoice   3: commitment type
@@ -107,7 +108,7 @@ export function createApp({ config, db, distDir }) {
     mailer({
       to: config.signupNotifyTo,
       subject: `New HoldbackPro sign-up: ${oneLine(s.name)}${s.company ? ' – ' + oneLine(s.company) : ''}`,
-      text: `Name: ${oneLine(s.name)}\nCompany: ${oneLine(s.company) || '–'}\nEmail: ${s.email}\nProjects: ${s.projects || '–'}\nSigned up: ${s.createdAt}\n`
+      text: `Name: ${oneLine(s.name)}\nCompany: ${oneLine(s.company) || '–'}\nEmail: ${s.email}\nPhone: ${oneLine(s.phone || '–')}\nProjects: ${s.projects || '–'}\nSigned up: ${s.createdAt}\n`
         + (s.message ? `\nTell us more:\n${s.message}\n` : '')
     }).catch(err => console.error('Sign-up email failed:', err.message));
   }
@@ -466,7 +467,9 @@ export function createApp({ config, db, distDir }) {
       const email = String(body.email || '').trim().toLowerCase();
       const projects = SIGNUP_PROJECTS.includes(body.projects) ? body.projects : '';
       const message = String(body.message || '').trim().slice(0, 2000);
+      const phone = String(body.phone || '').trim();
       if (!name || email.length > 200 || !EMAIL_RE.test(email)) throw new HttpError(400, 'Enter your name and a valid email.');
+      if (phone && !PHONE_RE.test(phone)) throw new HttpError(400, 'Enter a valid phone number, or leave it blank.');
       // Hidden field people never fill in: answer as usual, keep nothing.
       if (String(body.website || '').trim()) return { ok: true };
       if (Date.now() - signupWindow.startedAt > SIGNUP_WINDOW_MS) signupWindow = { startedAt: Date.now(), count: 0 };
@@ -474,7 +477,7 @@ export function createApp({ config, db, distDir }) {
       const now = new Date().toISOString();
       const existing = db.data.signups[email];
       if (!existing && Object.keys(db.data.signups).length >= SIGNUP_MAX) throw new HttpError(503, 'Sign-ups are closed for now.');
-      db.data.signups[email] = { name, company, email, projects, message, createdAt: existing ? existing.createdAt : now, updatedAt: now };
+      db.data.signups[email] = { name, company, email, phone, projects, message, createdAt: existing ? existing.createdAt : now, updatedAt: now };
       db.save();
       if (!existing) notifySignup(db.data.signups[email]);
       // Same answer for new and repeat sign-ups, so the form doesn't reveal who is on the list.

@@ -82,7 +82,7 @@
         <button type="button" class="link" id="signups-download">Download CSV</button>
       </div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Projects</th><th>Tell Us More</th><th>Signed up</th></tr></thead>
+        <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Projects</th><th>Tell Us More</th><th>Signed up</th></tr></thead>
         <tbody id="signups"></tbody>
       </table></div>
     </div>
@@ -219,12 +219,12 @@
     $('signups-count').textContent = signups.length + (signups.length === 1 ? ' person' : ' people');
     $('signups-download').hidden = !signups.length;
     $('signups').innerHTML = signups.length ? signups.map(s => `<tr><td>${Fmt.esc(s.name)}</td><td>${Fmt.esc(s.company) || '<span class="meta">—</span>'}</td>
-      <td>${Fmt.esc(s.email)}</td><td>${Fmt.esc(s.projects) || '<span class="meta">—</span>'}</td>
-      <td style="white-space: pre-line">${Fmt.esc(s.message) || '<span class="meta">—</span>'}</td><td>${when(s.createdAt)}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">No sign-ups yet.</td></tr>';
+      <td>${Fmt.esc(s.email)}</td><td style="white-space: nowrap">${Fmt.esc(s.phone) || '<span class="meta">—</span>'}</td><td>${Fmt.esc(s.projects) || '<span class="meta">—</span>'}</td>
+      <td style="white-space: pre-line">${Fmt.esc(s.message) || '<span class="meta">—</span>'}</td><td>${when(s.createdAt)}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">No sign-ups yet.</td></tr>';
     $('signups-download').addEventListener('click', () => {
       // Quote every cell; a leading = + - @ is prefixed so spreadsheets don't run it as a formula.
       const cell = v => '"' + String(v || '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
-      const csv = [['Name', 'Company', 'Email', 'Projects', 'Tell Us More', 'Signed up'], ...signups.map(s => [s.name, s.company, s.email, s.projects, s.message, s.createdAt])]
+      const csv = [['Name', 'Company', 'Email', 'Phone', 'Projects', 'Tell Us More', 'Signed up'], ...signups.map(s => [s.name, s.company, s.email, s.phone, s.projects, s.message, s.createdAt])]
         .map(r => r.map(cell).join(',')).join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));

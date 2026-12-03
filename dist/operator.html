@@ -354,7 +354,7 @@ dialog::backdrop { background: rgba(16,24,40,.5); }
   async function loadSignups() { signups = await api('GET', '/api/op/signups'); drawSignups(); }
   function filtered() {
     const q = $('su-q').value.trim().toLowerCase(), st = $('su-status').value;
-    return signups.filter(s => (!st || s.status === st) && (!q || [s.name, s.company, s.email, s.message, s.notes].join(' ').toLowerCase().includes(q)));
+    return signups.filter(s => (!st || s.status === st) && (!q || [s.name, s.company, s.email, s.phone, s.message, s.notes].join(' ').toLowerCase().includes(q)));
   }
   function drawSignups() {
     const list = filtered();
@@ -369,7 +369,8 @@ dialog::backdrop { background: rgba(16,24,40,.5); }
     const tr = e.target.closest('tr[data-email]'); if (!tr) return;
     current = signups.find(s => s.email === tr.dataset.email); if (!current) return;
     $('ds-name').textContent = current.name;
-    const rows = [['Company', current.company], ['Email', `<a href="mailto:${esc(current.email)}">${esc(current.email)}</a>`, true], ['Projects', current.projects],
+    const rows = [['Company', current.company], ['Email', `<a href="mailto:${esc(current.email)}">${esc(current.email)}</a>`, true],
+      ['Phone', current.phone ? `<a href="tel:${esc(current.phone.replace(/[^\d+]/g, ''))}">${esc(current.phone)}</a>` : '', true], ['Projects', current.projects],
       ['Tell Us More', current.message], ['Signed Up', when(current.createdAt)], ['Updated', current.reviewedAt ? when(current.reviewedAt) + ' · ' + current.reviewedBy : '']];
     $('ds-info').innerHTML = rows.map(([k, v, raw]) => `<dt>${k}</dt><dd>${v ? (raw ? v : esc(v)) : '<span class="meta">—</span>'}</dd>`).join('');
     $('ds-status').value = current.status; $('ds-notes').value = current.notes || '';
@@ -389,8 +390,8 @@ dialog::backdrop { background: rgba(16,24,40,.5); }
   $('su-csv').addEventListener('click', () => {
     // Quote every cell; a leading = + - @ is prefixed so spreadsheets don't run it as a formula.
     const cell = v => '"' + String(v || '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
-    const csv = [['Name', 'Company', 'Email', 'Projects', 'Tell Us More', 'Status', 'Notes', 'Signed Up'],
-      ...filtered().map(s => [s.name, s.company, s.email, s.projects, s.message, s.status, s.notes, s.createdAt])].map(r => r.map(cell).join(',')).join('\r\n');
+    const csv = [['Name', 'Company', 'Email', 'Phone', 'Projects', 'Tell Us More', 'Status', 'Notes', 'Signed Up'],
+      ...filtered().map(s => [s.name, s.company, s.email, s.phone, s.projects, s.message, s.status, s.notes, s.createdAt])].map(r => r.map(cell).join(',')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'holdbackpro-signups.csv'; a.click();

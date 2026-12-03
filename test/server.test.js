@@ -487,9 +487,10 @@ test('sign up for updates: public, validated, one entry per email, listed for se
   const post = (body, origin = appUrl) => fetch(appUrl + '/api/updates', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
   // No sign-in needed; invalid input and other origins are refused.
-  assert.equal((await post({ name: 'TEST Lead', company: 'TEST Builders', email: 'TEST.Lead@Example.com', projects: '6–20', message: 'TEST We run\nten jobs a year.' })).status, 200);
+  assert.equal((await post({ name: 'TEST Lead', company: 'TEST Builders', email: 'TEST.Lead@Example.com', phone: '+1 (416) 555-0100 ext. 12', projects: '6–20', message: 'TEST We run\nten jobs a year.' })).status, 200);
   assert.equal((await post({ name: 'TEST Lead', email: 'not-an-email' })).status, 400);
   assert.equal((await post({ name: '', email: 'test.lead@example.com' })).status, 400);
+  assert.equal((await post({ name: 'TEST Lead', email: 'test.lead@example.com', phone: 'call me' })).status, 400, 'phone is optional but checked');
   assert.equal((await post({ name: 'TEST Lead', email: 'test.lead@example.com' }, 'https://evil.example')).status, 403);
   // The hidden field: same answer, nothing kept.
   assert.equal((await post({ name: 'TEST Bot', email: 'test.bot@example.com', website: 'http://spam.example' })).status, 200);
@@ -497,12 +498,12 @@ test('sign up for updates: public, validated, one entry per email, listed for se
 
   // Signing up again updates the same entry (email in lower case) and keeps the first date.
   const first = db.data.signups['test.lead@example.com'];
-  assert.deepEqual([first.name, first.company, first.email, first.projects, first.message],
-    ['TEST Lead', 'TEST Builders', 'test.lead@example.com', '6–20', 'TEST We run\nten jobs a year.']);
+  assert.deepEqual([first.name, first.company, first.email, first.phone, first.projects, first.message],
+    ['TEST Lead', 'TEST Builders', 'test.lead@example.com', '+1 (416) 555-0100 ext. 12', '6–20', 'TEST We run\nten jobs a year.']);
   // Number of Projects must be one of the form's choices; anything else is dropped.
   assert.equal((await post({ name: 'TEST Lead 2', email: 'test.lead@example.com', projects: '<b>9000</b>' })).status, 200);
   const again = db.data.signups['test.lead@example.com'];
-  assert.deepEqual([again.name, again.company, again.projects, again.message, again.createdAt], ['TEST Lead 2', '', '', '', first.createdAt]);
+  assert.deepEqual([again.name, again.company, again.phone, again.projects, again.message, again.createdAt], ['TEST Lead 2', '', '', '', '', first.createdAt]);
 
   // Each new sign-up is emailed to SIGNUP_NOTIFY_TO (sent in the background); repeats and the hidden field aren't.
   for (let i = 0; i < 50 && !emails.length; i++) await new Promise(r => setTimeout(r, 10));
@@ -512,6 +513,7 @@ test('sign up for updates: public, validated, one entry per email, listed for se
   assert.equal(emails[0].from, 'HoldbackPro <updates@example.com>');
   assert.match(emails[0].subject, /TEST Lead – TEST Builders/);
   assert.match(emails[0].text, /Email: test.lead@example.com/);
+  assert.ok(emails[0].text.includes('Phone: +1 (416) 555-0100 ext. 12'));
   assert.match(emails[0].text, /Projects: 6–20/);
   assert.match(emails[0].text, /Tell us more:\nTEST We run\nten jobs a year\./);
 
