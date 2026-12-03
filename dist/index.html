@@ -131,12 +131,24 @@
   .badge { display: inline-block; background: var(--yel); font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 999px; margin-bottom: 16px; }
   .who-for p { color: var(--soft); font-size: 17px; max-width: 32em; margin: 0 0 24px; }
   .roles { display: flex; gap: 10px; flex-wrap: wrap; }
-  .more { display: inline-block; margin-top: 20px; font-weight: 700; }
-  .roles span { border: 2px solid var(--ink); border-radius: 8px; padding: 8px 14px; font-weight: 700; }
+  .more { display: inline-block; margin: 20px 24px 0 0; font-weight: 700; }
+  .roles a { border: 2px solid var(--ink); border-radius: 8px; padding: 8px 14px; font-weight: 700; text-decoration: none; }
+  .roles a:hover { background: var(--yel); }
   .saves { display: grid; gap: 0 clamp(20px, 3vw, 40px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
   .saves div { padding: 16px 0; border-top: 3px solid var(--ink); }
   .saves b { display: block; font-size: 18px; margin-bottom: 2px; }
   .saves span { color: var(--soft); }
+  .guides { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); }
+  .guides a { display: grid; align-content: start; gap: 6px; padding: 18px 20px; border: 1.5px solid var(--line); border-top: 4px solid var(--ink); border-radius: 8px; text-decoration: none; }
+  .guides a.key { border-top-color: var(--yel); }
+  .guides a:hover { border-color: var(--ink); }
+  .guides a.key:hover { border-top-color: var(--yel); }
+  .guides b { font-size: 18px; }
+  .guides b::after { content: " →"; }
+  .guides span { color: var(--soft); }
+  .guides .art { display: grid; place-items: center; height: 104px; margin: -18px -20px 8px; background: var(--alt); border-radius: 4px 4px 0 0; color: var(--ink); }
+  .guides a.key .art { background: #fff7d1; }
+  .guides .art svg { height: 54px; width: auto; }
   .signup { background: var(--yel); }
   .signup .wrap { display: grid; gap: 28px; align-items: start; }
   @media (min-width: 900px) { .signup .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
@@ -154,6 +166,16 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; color: var(--soft); font-size: 14px; }
   footer b { color: var(--ink); }
   @media (max-width: 600px) { nav a.text { display: none; } .row { grid-template-columns: minmax(0, 1fr) auto; } .track { grid-column: 1 / -1; grid-row: 2; } }
+  nav details.menu { position: relative; }
+  nav details.menu summary { cursor: pointer; list-style: none; }
+  nav details.menu summary::-webkit-details-marker { display: none; }
+  nav details.menu summary::after { content: ""; display: inline-block; margin-left: 6px; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; vertical-align: 2px; }
+  nav details.menu summary.cur { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--yel); text-underline-offset: 6px; }
+  nav details.menu > div { position: absolute; top: calc(100% + 10px); left: -12px; z-index: 20; display: grid; min-width: 15em; padding: 6px; background: #fff; border: 1.5px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 24, .12); }
+  nav details.menu > div a { padding: 8px 12px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+  nav details.menu > div a:hover { background: var(--alt); }
+  nav details.menu > div hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; width: auto; }
+  nav summary:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -162,7 +184,20 @@
     <a class="logo" href="/"><span class="mark"></span>HoldbackPro</a>
     <div class="links">
       <a class="text" href="/#how">How It Works</a>
-      <a class="text" href="/annual-holdback-release.html">Construction Act Changes</a>
+      <details class="menu">
+        <summary class="text">Guides</summary>
+        <div>
+          <a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a>
+          <a href="/annual-holdback-release.html">Construction Act Changes</a>
+          <a href="/holdback-release-calculator.html">Release Date Calculator</a>
+          <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a>
+          <a href="/holdback-calculation.html">Holdback Calculation</a>
+          <hr>
+          <a href="/holdback-release-for-owners.html">For Owners</a>
+          <a href="/holdback-release-for-contractors.html">For Contractors</a>
+          <a href="/holdback-release-for-subcontractors.html">For Subcontractors</a>
+        </div>
+      </details>
       <a class="text" href="/procore-integration.html">Procore Integration</a>
       <a class="text" href="/pricing.html">Pricing</a>
       <a class="btn sm" href="/#updates">Sign Up for Updates</a>
@@ -194,8 +229,9 @@
       <span class="badge">Starting January 2027</span>
       <h2>Who It's For</h2>
       <p>Annual release means every contract's holdback comes due on its own anniversary, every year. HoldbackPro tracks those dates and prepares each Form 6 from what's already in Procore.</p>
-      <div class="roles"><span>Owners</span><span>Construction Managers</span><span>General Contractors</span></div>
+      <div class="roles"><a href="/holdback-release-for-owners.html">Owners</a><a href="/holdback-release-for-contractors.html">Construction Managers</a><a href="/holdback-release-for-contractors.html">General Contractors</a></div>
       <a class="more" href="/annual-holdback-release.html">The Construction Act Changes →</a>
+      <a class="more" href="/holdback-release-calculator.html">Release Date Calculator →</a>
     </div>
     <div class="saves">
       <div><b>No Date Tracking</b><span>Every contract's anniversary, found for you.</span></div>
@@ -261,6 +297,22 @@
   </div>
 </section>
 
+<section class="band" id="guides">
+  <div class="wrap">
+    <h2>Free Guides and Tools</h2>
+    <div class="guides">
+      <a href="/ontario-holdbacks-explained.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M30 10C24 6 16 5 6 6v30c10-1 18 0 24 4 6-4 14-5 24-4V6c-10-1-18 0-24 4zM30 10v30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 17h11M36 24h11M13 17h11M13 24h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 2h8v14l-4-3-4 3z" fill="#ffd84a" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Holdbacks Explained</b><span>A plain-English guide to how holdback works in Ontario, start to finish.</span></a>
+      <a class="key" href="/holdback-release-calculator.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><rect x="10" y="7" width="40" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 16h40M20 3v8M40 3v8M17 25h8M17 33h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="24" width="11" height="10" rx="2" fill="#ffd84a" stroke="currentColor" stroke-width="3"/></svg></span><b>Release Date Calculator</b><span>Anniversary, Form 6 deadline and payment window for any contract date.</span></a>
+      <a href="/form-6-notice-of-annual-release.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M14 2h20l10 10v30H14zM34 2v10h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20h16M20 27h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="33" r="9" fill="#ffd84a" stroke="currentColor" stroke-width="3"/><text x="44" y="37.5" text-anchor="middle" font-size="13" font-weight="800" font-family="system-ui, sans-serif" fill="currentColor">6</text></svg></span><b>Form 6 Guide</b><span>Every field of the Notice of Annual Release of Holdback, and where to publish it.</span></a>
+      <a href="/holdback-calculation.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><rect x="6" y="5" width="48" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="46" y="5" width="8" height="9" rx="2" fill="#ffd84a" stroke="currentColor" stroke-width="3"/><rect x="6" y="18" width="36" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="35" y="18" width="7" height="9" rx="2" fill="#ffd84a" stroke="currentColor" stroke-width="3"/><rect x="6" y="31" width="26" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="26" y="31" width="6" height="9" rx="2" fill="#ffd84a" stroke="currentColor" stroke-width="3"/></svg></span><b>Holdback Calculation</b><span>The 10% holdback and what's released each year, with examples.</span></a>
+      <a href="/holdback-release-for-owners.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12 42V6h22v36M34 42V18h16v24M6 42h48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 13h4M27 13h2M18 21h4M27 21h2M18 28h4M27 28h2M40 25h5M40 32h5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="34" width="8" height="8" fill="#ffd84a" stroke="currentColor" stroke-width="2.5"/></svg></span><b>For Owners</b><span>Publishing Form 6 and paying holdback, for every contract.</span></a>
+      <a href="/holdback-release-for-contractors.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M12 32a18 18 0 0 1 36 0z" fill="#ffd84a" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 14v12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="32" width="48" height="7" rx="3" fill="none" stroke="currentColor" stroke-width="3"/></svg></span><b>For Contractors</b><span>When the owner pays, and paying subcontractors within 14 days.</span></a>
+      <a href="/holdback-release-for-subcontractors.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><rect x="4" y="3" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="21" y="17" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="38" y="31" width="18" height="10" rx="2" fill="#ffd84a" stroke="currentColor" stroke-width="3"/><path d="M13 13v9h4M30 27v9h4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 19l3 3-3 3M33 33l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>For Subcontractors</b><span>When your holdback arrives each year.</span></a>
+      <a href="/annual-holdback-release.html"><span class="art" aria-hidden="true"><svg viewBox="0 0 60 44"><path d="M30 5v33M20 40h20M10 10h40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10L4 24M10 10l6 14M50 10l-6 14M50 10l6 14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 24a7 5 0 0 0 14 0zM43 24a7 5 0 0 0 14 0z" fill="#ffd84a" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Construction Act Changes</b><span>What changed on January 1, 2026, and when it starts for your contracts.</span></a>
+    </div>
+  </div>
+</section>
+
 <section class="band signup" id="updates">
   <div class="wrap">
     <div>
@@ -283,7 +335,7 @@
 <footer class="band">
   <div class="wrap">
     <span><b>HoldbackPro</b> · Ontario Holdback Release for Procore</span>
-    <span><a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html">Pricing</a> · holdbackpro.ca</span>
+    <span><a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a> · <a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/holdback-release-calculator.html">Release Date Calculator</a> · <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a> · <a href="/holdback-calculation.html">Holdback Calculation</a> · <a href="/holdback-release-for-owners.html">For Owners</a> · <a href="/holdback-release-for-contractors.html">For Contractors</a> · <a href="/holdback-release-for-subcontractors.html">For Subcontractors</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html">Pricing</a> · holdbackpro.ca</span>
   </div>
 </footer>
 
@@ -427,6 +479,11 @@
   } else $('go').href = '/auth/login?returnTo=' + encodeURIComponent(returnTo);
   function useApp(href, label, note) { $('go').hidden = false; $('go').href = href; $('go').textContent = label; $('go-note').textContent = note; }
 })();
+</script>
+<script>
+// Guides menu: close on outside click or Escape.
+document.addEventListener('click', e => document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 </script>
 </body>
 </html>

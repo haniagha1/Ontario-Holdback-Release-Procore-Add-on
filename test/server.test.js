@@ -97,6 +97,10 @@ before(async () => {
   writeFileSync(join(dir, 'dist', 'annual-holdback-release.html'), '<!doctype html><title>construction act</title>');
   writeFileSync(join(dir, 'dist', 'procore-integration.html'), '<!doctype html><title>procore integration</title>');
   writeFileSync(join(dir, 'dist', 'pricing.html'), '<!doctype html><title>pricing</title>');
+  for (const f of ['holdback-release-calculator.html', 'form-6-notice-of-annual-release.html', 'holdback-calculation.html',
+                   'holdback-release-for-owners.html', 'holdback-release-for-contractors.html', 'holdback-release-for-subcontractors.html',
+                   'ontario-holdbacks-explained.html'])
+    writeFileSync(join(dir, 'dist', f), '<!doctype html><title>' + f + '</title>');
   writeFileSync(join(dir, 'dist', 'og.png'), 'png');
   app = createServer((req, res) => handler(req, res));
   await new Promise(r => app.listen(0, '127.0.0.1', r));
@@ -565,11 +569,15 @@ test('SIGN_IN=off publishes only the landing page and the sign-up form', async (
     const get = path => fetch(base + path, { redirect: 'manual' });
     assert.equal((await get('/')).status, 200);
     assert.equal((await (await get('/api/session')).json()).signInOpen, false);
-    for (const path of ['/annual-holdback-release.html', '/procore-integration.html', '/pricing.html']) {
+    for (const path of ['/annual-holdback-release.html', '/procore-integration.html', '/pricing.html',
+                        '/holdback-release-calculator.html', '/form-6-notice-of-annual-release.html', '/holdback-calculation.html',
+                        '/holdback-release-for-owners.html', '/holdback-release-for-contractors.html', '/holdback-release-for-subcontractors.html',
+                        '/ontario-holdbacks-explained.html']) {
       assert.equal((await get(path)).status, 200, path);
       assert.ok((await (await get('/robots.txt')).text()).includes('Allow: ' + path), path);
       assert.ok((await (await get('/sitemap.xml')).text()).includes(path + '</loc><lastmod>'), path);
     }
+    assert.equal((await get('/holdback-release-calculator.html?contract=2026-03-01')).status, 200);
     const og = await get('/og.png');
     assert.equal(og.status, 200);
     assert.equal(og.headers.get('content-type'), 'image/png');

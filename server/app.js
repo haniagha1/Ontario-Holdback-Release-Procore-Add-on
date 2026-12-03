@@ -37,10 +37,17 @@ const SIGNUP_MAX = 10_000;
 // Public pages, listed for search engines (robots.txt, sitemap.xml); the app pages behind sign-in are not.
 // `updated` is the sitemap's lastmod: change it when the page's content changes.
 const PUBLIC_PAGES = [
-  { path: '/', updated: '2026-12-02' },
-  { path: '/annual-holdback-release.html', updated: '2026-12-02' },
+  { path: '/', updated: '2026-12-03' },
+  { path: '/annual-holdback-release.html', updated: '2026-12-03' },
   { path: '/procore-integration.html', updated: '2026-12-02' },
   { path: '/pricing.html', updated: '2026-12-02' },
+  { path: '/holdback-release-calculator.html', updated: '2026-12-03' },
+  { path: '/form-6-notice-of-annual-release.html', updated: '2026-12-03' },
+  { path: '/holdback-calculation.html', updated: '2026-12-03' },
+  { path: '/holdback-release-for-owners.html', updated: '2026-12-03' },
+  { path: '/holdback-release-for-contractors.html', updated: '2026-12-03' },
+  { path: '/holdback-release-for-subcontractors.html', updated: '2026-12-03' },
+  { path: '/ontario-holdbacks-explained.html', updated: '2026-12-03' },
 ];
 // Site icons and the link-preview image, copied into dist/ from src/public by the build. /favicon.ico is a 48px PNG.
 const ASSETS = {
