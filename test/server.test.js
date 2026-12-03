@@ -711,3 +711,62 @@ test('operator console: its own host, email-link sign-in for OPERATOR_EMAILS onl
     assert.equal((await call('GET', '/api/op/overview', { cookie })).status, 401);
   } finally { srv.close(); opDb.flush(); }
 });
+
+test('dev address: sign-in always open there (even with SIGN_IN=off), for DEV_EMAILS only, never indexed', async () => {
+  const procore = 'http://127.0.0.1:' + fake.address().port;
+  assert.throws(() => loadConfig({ APP_URL: 'https://holdback.example', DEV_URL: 'https://holdback.example', DEV_EMAILS: 'a@example.com' }), /DEV_URL/);
+  assert.throws(() => loadConfig({ APP_URL: 'https://holdback.example', DEV_URL: 'https://dev.holdback.example' }), /DEV_EMAILS/);
+  const cfg = loadConfig({ PROCORE_CLIENT_ID: 'test-client', PROCORE_CLIENT_SECRET: 'test-secret', PROCORE_LOGIN_URL: procore, PROCORE_API_URL: procore,
+    APP_URL: 'https://holdback.example', SESSION_SECRET: 'd'.repeat(40), DATA_DIR: join(dir, 'data-dev'), SIGN_IN: 'off', ALLOWED_EMAIL_DOMAINS: 'example.com',
+    DEV_URL: 'https://dev.holdback.example', DEV_EMAILS: 'Test.User@example.com' });
+  const devDb = openDb(cfg.dataDir);
+  const srv = createServer(createApp({ config: cfg, db: devDb, distDir: join(dir, 'dist') }));
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const { request } = await import('node:http');
+  const DEV = 'dev.holdback.example', MAIN = 'holdback.example';
+  const call = (host, path, cookies = {}) => new Promise((resolve, reject) => {
+    request({ host: '127.0.0.1', port: srv.address().port, path, headers: { Host: host, Cookie: Object.entries(cookies).map(([k, v]) => k + '=' + v).join('; ') } }, res => {
+      let t = ''; res.on('data', c => t += c);
+      res.on('end', () => {
+        for (const c of res.headers['set-cookie'] || []) { const [kv] = c.split(';'); const [k, v] = kv.split('='); if (v) cookies[k] = v; else delete cookies[k]; }
+        resolve({ status: res.statusCode, headers: res.headers, text: t });
+      });
+    }).on('error', reject).end();
+  });
+  async function signIn(host, code) {
+    const cookies = {};
+    const start = await call(host, '/auth/login', cookies);
+    if (start.status !== 302 || !start.headers.location.startsWith(procore)) return { start, cookies };
+    const auth = new URL(start.headers.location);
+    const done = await call(host, `/auth/callback?code=${code}&state=${auth.searchParams.get('state')}`, cookies);
+    return { start, auth, done, cookies };
+  }
+  try {
+    // The public address: sign-in closed.
+    assert.equal((await call(MAIN, '/auth/login')).status, 302);
+    assert.equal((await call(MAIN, '/auth/login')).headers.location, '/');
+    assert.equal((await call(MAIN, '/contracts.html')).headers.location, '/');
+
+    // The dev address: never indexed, sign-in open, Procore sends people back to the dev address.
+    const home = await call(DEV, '/');
+    assert.equal(home.status, 200);
+    assert.equal(home.headers['x-robots-tag'], 'noindex, nofollow');
+    assert.equal((await call(DEV, '/robots.txt')).text, 'User-agent: *\nDisallow: /\n');
+    assert.equal(JSON.parse((await call(DEV, '/api/session')).text).signInOpen, true);
+    const me = await signIn(DEV, 'good-code');
+    assert.equal(me.auth.searchParams.get('redirect_uri'), 'https://dev.holdback.example/auth/callback');
+    assert.equal(me.done.status, 302, me.done.text);
+    const session = JSON.parse((await call(DEV, '/api/session', me.cookies)).text);
+    assert.deepEqual([session.signedIn, session.user && session.user.login], [true, 'test.user@example.com']);
+    assert.equal((await call(DEV, '/contracts.html', me.cookies)).status, 200);
+    // That session only works on the dev address.
+    assert.equal(JSON.parse((await call(MAIN, '/api/session', me.cookies)).text).signedIn, false);
+    assert.equal((await call(MAIN, '/contracts.html', me.cookies)).headers.location, '/');
+
+    // Someone else at an allowed domain, but not in DEV_EMAILS: refused, nothing kept.
+    const other = await signIn(DEV, 'viewer-code');
+    assert.equal(other.done.status, 403);
+    assert.match(other.done.text, /HoldbackPro team only/);
+    assert.equal(JSON.parse((await call(DEV, '/api/session', other.cookies)).text).signedIn, false);
+  } finally { srv.close(); devDb.flush(); }
+});

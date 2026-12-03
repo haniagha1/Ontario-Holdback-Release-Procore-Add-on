@@ -86,8 +86,16 @@ export function createApp({ config, db, distDir }) {
   const appOrigin = new URL(config.appUrl).origin;
   const appHost = new URL(config.appUrl).host.toLowerCase();
   const operator = createOperator({ config, db, distDir });   // the operator console, on its own host (OPERATOR_URL)
+  // The dev address (DEV_URL): the same app and data on a second host, with sign-in always open but only for DEV_EMAILS,
+  // its own Procore redirect URI and session cookies, and hidden from search engines.
+  const devHost = config.devUrl ? new URL(config.devUrl).host.toLowerCase() : null;
+  const dev = config.devUrl ? createApp({ db, distDir, config: { ...config,
+    appUrl: config.devUrl, redirectUri: config.devUrl + '/auth/callback', secureCookies: config.devUrl.startsWith('https://'),
+    signInOpen: true, signInEmails: config.devEmails, noindex: true, devUrl: '', operatorUrl: '' } }) : null;
   // On https the session cookie is SameSite=None + Partitioned so it also works inside Procore's iframe (a third-party
   // context); the iframe gets its own cookie through the pop-up sign-in handoff below. Plain http (local dev) keeps Lax.
+  // Sessions made on the dev address are marked with its host and only work there (the data file is shared).
+  const sessionHost = config.noindex ? appHost : '';
   const cookieAttrs = config.secureCookies ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
   const handoffs = new Map();   // one-time code -> { userId, expiresAt }   (pop-up sign-in -> embedded page)
   let signupWindow = { startedAt: 0, count: 0 };
@@ -109,7 +117,7 @@ export function createApp({ config, db, distDir }) {
     // A browser can send more than one cookie with this name (e.g. a leftover one from another app on localhost, which
     // shares cookies across ports, or a partitioned copy). Use the one that is a known session.
     const sid = (req.headers.cookie || '').split(/;\s*/).map(s => s.split('='))
-      .filter(([k]) => k === COOKIE).map(([, v]) => v).find(v => v && db.data.sessions[v]);
+      .filter(([k]) => k === COOKIE).map(([, v]) => v).find(v => v && db.data.sessions[v] && (db.data.sessions[v].host || '') === sessionHost);
     const s = sid && db.data.sessions[sid];
     if (!s) return null;
     if (Date.now() - s.seenAt > SESSION_IDLE_MS) { delete db.data.sessions[sid]; db.save(); return null; }
@@ -123,7 +131,7 @@ export function createApp({ config, db, distDir }) {
   }
   function newSession(res) {
     const sid = randomId();
-    db.data.sessions[sid] = { createdAt: Date.now(), seenAt: Date.now() };
+    db.data.sessions[sid] = { createdAt: Date.now(), seenAt: Date.now(), ...(sessionHost && { host: sessionHost }) };
     db.save();
     res.setHeader('Set-Cookie', `${COOKIE}=${sid}; Path=/; HttpOnly; ${cookieAttrs}; Max-Age=${SESSION_IDLE_MS / 1000}`);
     return { sid, s: db.data.sessions[sid] };
@@ -144,6 +152,9 @@ export function createApp({ config, db, distDir }) {
     return !!m && config.allowedEmailDomains.includes(m[1]);
   };
   const notAllowedMessage = () => `Only ${config.allowedEmailDomains.map(d => '@' + d).join(' or ')} Procore accounts can use this app.`;
+  /** May this login sign in at this address? On the dev address (config.signInEmails), only the people listed there. */
+  const allowedHere = login => allowedLogin(login) && (!config.signInEmails.length || config.signInEmails.includes(String(login || '').trim().toLowerCase()));
+  const notAllowedHereMessage = login => allowedLogin(login) ? 'This address is for the HoldbackPro team only.' : notAllowedMessage();
 
   /** The signed-in user, whatever their permission (for choosing a company/project and reading the session). */
   function signedInUser(req) {
@@ -151,7 +162,7 @@ export function createApp({ config, db, distDir }) {
     const user = sess && sess.s.userId && db.data.users[sess.s.userId];
     if (!user || !user.tokens) throw new HttpError(401, 'Sign in with Procore first.');
     // Also applies to sessions that started before the domain rule.
-    if (!allowedLogin(user.login)) throw new HttpError(403, notAllowedMessage());
+    if (!allowedHere(user.login)) throw new HttpError(403, notAllowedHereMessage(user.login));
     return user;
   }
   /** The signed-in user, if they have access to the app (any permission but 'none'). */
@@ -353,6 +364,7 @@ export function createApp({ config, db, distDir }) {
     // Search engines: index the public pages only.
     'GET /robots.txt': async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      if (config.noindex) return res.end('User-agent: *\nDisallow: /\n');   // the dev address
       res.end('User-agent: *\n' + [...PUBLIC_PAGES.map(p => p.path === '/' ? '/$' : p.path), ...Object.keys(ASSETS)].map(p => `Allow: ${p}\n`).join('') +
         `Disallow: /\nSitemap: ${config.appUrl}/sitemap.xml\n`);
     },
@@ -381,11 +393,11 @@ export function createApp({ config, db, distDir }) {
       const tokens = await exchangeCode(config, code);
       const probe = new ProcoreClient(config, tokens, () => {}, 'signin');
       const { body: me } = await probe.get('/rest/v1.0/me');
-      if (!allowedLogin(me.login)) {
+      if (!allowedHere(me.login)) {
         // Not one of ours: hand back the Procore access right away and keep nothing about them.
         await revokeToken(config, probe.tokens.accessToken).catch(() => {});
         delete db.data.sessions[sess.sid]; db.save();
-        throw new HttpError(403, notAllowedMessage() + ` You signed in to Procore as ${me.login || 'an unknown account'}. ` +
+        throw new HttpError(403, notAllowedHereMessage(me.login) + ` You signed in to Procore as ${me.login || 'an unknown account'}. ` +
           'To use another Procore account, sign out of Procore first, then try again.');
       }
       const user = (db.data.users[me.id] ||= { id: me.id, profile: {}, settings: {} });
@@ -437,7 +449,7 @@ export function createApp({ config, db, distDir }) {
     'GET /api/session': async (req) => {
       const sess = readSession(req);
       const found = sess && sess.s.userId && db.data.users[sess.s.userId];
-      const user = found && allowedLogin(found.login) ? found : null;
+      const user = found && allowedHere(found.login) ? found : null;
       return {
         procore: config.procoreConfigured,
         signInOpen: config.signInOpen,
@@ -680,6 +692,8 @@ export function createApp({ config, db, distDir }) {
     // sign-in only work from APP_URL (same-origin checks, cookies, the Procore redirect URI). Local addresses are left alone.
     const host = String(req.headers.host || '').toLowerCase();
     if (operator && host === operator.host) return operator.handle(req, res);
+    if (dev && host === devHost) return dev(req, res);
+    if (config.noindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (host && host !== appHost && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(301, { Location: config.appUrl + req.url, 'Cache-Control': 'no-store' });
       return res.end();

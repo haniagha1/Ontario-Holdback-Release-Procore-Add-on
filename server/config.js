@@ -34,8 +34,21 @@ export function loadConfig(env = process.env) {
     // The operator console (server/operator.js): its own address, e.g. https://admin.holdbackpro.ca, and who may sign in
     // to it (emails, comma-separated; each gets a one-time sign-in link by email). Off unless OPERATOR_URL is set.
     operatorUrl: (env.OPERATOR_URL || '').trim().replace(/\/+$/, ''),
-    operatorEmails: String(env.OPERATOR_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+    operatorEmails: String(env.OPERATOR_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+    // The dev address: the whole app on a second address (e.g. https://dev.holdbackpro.ca) where sign-in always works, even
+    // with SIGN_IN=off, for DEV_EMAILS only (default: OPERATOR_EMAILS). Hidden from search engines. Off unless DEV_URL is set.
+    // Its redirect URI (DEV_URL + /auth/callback) must also be registered in Procore.
+    devUrl: (env.DEV_URL || '').trim().replace(/\/+$/, ''),
+    devEmails: String(env.DEV_EMAILS || env.OPERATOR_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+    // Set only on the dev address's copy of this config (see createApp): who may sign in there, and no indexing.
+    signInEmails: [],
+    noindex: false
   };
+  if (config.devUrl) {
+    const hosts = [appUrl, config.operatorUrl].filter(Boolean).map(u => new URL(u).host);
+    if (hosts.includes(new URL(config.devUrl).host)) throw new Error('DEV_URL must be its own address (e.g. https://dev.your-domain.com).');
+    if (!config.devEmails.length) throw new Error('DEV_URL needs DEV_EMAILS (or OPERATOR_EMAILS): the people who may sign in there.');
+  }
   if (config.operatorUrl && new URL(config.operatorUrl).host === new URL(appUrl).host) {
     throw new Error('OPERATOR_URL must be a different address from APP_URL (e.g. https://admin.your-domain.com).');
   }

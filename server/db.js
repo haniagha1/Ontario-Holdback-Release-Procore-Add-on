@@ -1,7 +1,7 @@
 // A small JSON-file database. Fine for one server and a handful of users; swap for a real database before scaling out.
 //
 // Shape:
-//   sessions:  { [sid]: { userId?, oauthState?, returnTo?, createdAt, seenAt } }
+//   sessions:  { [sid]: { userId?, oauthState?, returnTo?, createdAt, seenAt, host? (set for sessions on the dev address, DEV_URL) } }
 //   users:     { [procoreUserId]: { id, name, login, tokens: sealed string, companyId?, projectId?, profile, settings,
 //                                   projectAccess: { [companyId]: { ids: number[], checkedAt } },
 //                                   role?: 'admin' | 'editor' | 'viewer' | 'none' (set for this person; wins over the company's access rules), roleHistory?, lastSeenAt? } }

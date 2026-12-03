@@ -19,6 +19,8 @@ server.listen(config.port, () => {
     console.warn('WARNING: DATA_DIR is not set, so sign-ins, settings and release tracking are lost on every restart or deploy. ' +
                  'Set DATA_DIR to the mount path of a Render disk (e.g. /var/data).');
   }
+  if (config.devUrl) console.log(`Dev address: ${config.devUrl} (sign-in always open for ${config.devEmails.join(', ')}) · redirect URI to register: ${config.devUrl}/auth/callback`);
+  if (config.operatorUrl) console.log(`Operator console: ${config.operatorUrl} (for ${config.operatorEmails.join(', ') || 'nobody – set OPERATOR_EMAILS'})`);
   if (!config.signInOpen) console.log('Sign-in: off (SIGN_IN=off) – only the landing page and its sign-up form are published.');
   const emailReady =!!(config.resendApiKey && config.emailFrom && config.signupNotifyTo.length);
   console.log(emailReady ? `Sign-up emails: to ${config.signupNotifyTo.join(', ')}`
