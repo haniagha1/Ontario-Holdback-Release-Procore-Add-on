@@ -1,6 +1,6 @@
 // IndexNow: tells search engines that use it (Bing, Yandex, Seznam, Naver …) when public pages are new or changed.
 // The key is public by design: it is served at /<key>.txt (server/app.js) to prove the site is ours.
-// On start, server/index.js submits the public pages whose `updated` date (PUBLIC_PAGES in app.js) hasn't been
+// On start, server/index.js submits the public pages whose `updated` date (server/public-pages.js) hasn't been
 // submitted yet, so bumping a page's date and deploying is all it takes.
 export const INDEXNOW_KEY = '118a9c4425354f20bc1b1a50db9c0466';
 

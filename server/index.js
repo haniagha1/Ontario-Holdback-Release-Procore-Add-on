@@ -4,7 +4,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.js';
 import { openDb } from './db.js';
-import { createApp, PUBLIC_PAGES } from './app.js';
+import { createApp } from './app.js';
+import { PUBLIC_PAGES } from './public-pages.js';
 import { submitChangedPages } from './indexnow.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

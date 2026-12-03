@@ -9,6 +9,7 @@ import { listCompanies, listProjects, syncProject } from './procore/sync.js';
 import { makeMailer } from './email.js';
 import { createOperator } from './operator.js';
 import { INDEXNOW_KEY } from './indexnow.js';
+import { PUBLIC_PAGES } from './public-pages.js';
 
 const COOKIE = 'form6_sid';
 const SESSION_IDLE_MS = 14 * 24 * 3600 * 1000;
@@ -37,27 +38,6 @@ const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
 const SIGNUP_PER_WINDOW = 100;
 const SIGNUP_MAX = 10_000;
 const SIGNUP_PROJECTS = ['1–5', '6–20', '21–50', 'More than 50'];   // the landing page's Number of Projects choices
-// Public pages, listed for search engines (robots.txt, sitemap.xml); the app pages behind sign-in are not.
-// `updated` is the sitemap's lastmod: change it when the page's content changes.
-export const PUBLIC_PAGES = [
-  { path: '/', updated: '2026-12-03' },
-  { path: '/annual-holdback-release.html', updated: '2026-12-03' },
-  { path: '/holdback-release-january-2027.html', updated: '2026-12-03' },
-  { path: '/procore-integration.html', updated: '2026-12-02' },
-  { path: '/pricing.html', updated: '2026-12-02' },
-  { path: '/holdback-release-calculator.html', updated: '2026-12-03' },
-  { path: '/form-6-notice-of-annual-release.html', updated: '2026-12-03' },
-  { path: '/holdback-calculation.html', updated: '2026-12-03' },
-  { path: '/holdback-release-for-owners.html', updated: '2026-12-03' },
-  { path: '/holdback-release-for-contractors.html', updated: '2026-12-03' },
-  { path: '/holdback-release-for-subcontractors.html', updated: '2026-12-03' },
-  { path: '/ontario-holdbacks-explained.html', updated: '2026-12-03' },
-  { path: '/ccdc-contracts-annual-holdback-release.html', updated: '2026-12-03' },
-  { path: '/about.html', updated: '2026-12-03' },
-  { path: '/security.html', updated: '2026-12-03' },
-  { path: '/privacy.html', updated: '2026-12-03' },
-  { path: '/terms.html', updated: '2026-12-03' },
-];
 // Site icons and the link-preview image, copied into dist/ from src/public by the build. /favicon.ico is a 48px PNG.
 const ASSETS = {
   '/favicon.svg': ['favicon.svg', 'image/svg+xml'],

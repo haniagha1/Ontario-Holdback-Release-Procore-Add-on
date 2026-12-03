@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { randomId } from './crypto.js';
 import { makeMailer } from './email.js';
+import { PUBLIC_PAGES } from './public-pages.js';
 
 const COOKIE = 'op_sid';
 const LINK_TTL_MS = 15 * 60 * 1000;             // an emailed sign-in link works once, within 15 minutes
@@ -16,6 +17,22 @@ const LINKS_PER_EMAIL = 5, LINKS_WINDOW_MS = 15 * 60 * 1000;
 export const SIGNUP_STATUSES = ['New', 'Contacted', 'Demo', 'Client', 'Not a Fit'];
 export const CLIENT_STATUSES = ['active', 'trial', 'off'];
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+// Campaign links: a public page plus UTM tags (utm_source, utm_medium, utm_campaign, utm_content), which Plausible reports.
+const UTM_RE = /^[a-z0-9][a-z0-9._-]{0,59}$/;
+const CAMPAIGN_LINKS_MAX = 500;
+// Ready-made links, added once when the console first opens (deleting them doesn't bring them back).
+const STARTER_LINKS = [
+  ['LinkedIn Posts', '/', 'linkedin', 'social', 'launch', ''],
+  ['LinkedIn Company Page', '/', 'linkedin', 'social', 'profile', 'company-page'],
+  ['LinkedIn Ads – January 2027 Guide', '/holdback-release-january-2027.html', 'linkedin', 'paid-social', 'jan-2027', ''],
+  ['Calculator Posts', '/holdback-release-calculator.html', 'linkedin', 'social', 'calculator', ''],
+  ['Email Signature', '/', 'email', 'signature', 'always-on', ''],
+  ['Launch Email to Sign-ups', '/', 'email', 'email', 'launch', 'signups'],
+  ['Procore Marketplace Listing', '/procore-integration.html', 'procore', 'referral', 'marketplace', ''],
+  ['Association Newsletters', '/holdback-release-january-2027.html', 'association', 'newsletter', 'jan-2027', ''],
+  ['Lawyer and Accountant Partners', '/ontario-holdbacks-explained.html', 'partner', 'referral', 'jan-2027', ''],
+  ['Trade Press Sponsorship', '/', 'trade-press', 'sponsored', 'jan-2027', '']
+];
 
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 const hash = s => createHash('sha256').update(String(s)).digest('base64url');
@@ -29,6 +46,12 @@ export function createOperator({ config, db, distDir }) {
   const secure = config.operatorUrl.startsWith('https://');
   const mailer = makeMailer(config);
   const op = db.data.operator;
+  if (!Array.isArray(op.campaignLinks)) {
+    const now = new Date().toISOString();
+    op.campaignLinks = STARTER_LINKS.map(([name, page, source, medium, campaign, content]) =>
+      ({ id: randomId(9), name, page, source, medium, campaign, content, createdAt: now, createdBy: '' }));
+    db.save();
+  }
   const linkLog = new Map();   // email -> [sent at ms] (rate limit, in memory)
 
   function readSession(req) {
@@ -193,6 +216,37 @@ export function createOperator({ config, db, distDir }) {
                               updatedAt: new Date().toISOString(), updatedBy: me.email };
       db.save();
       return { id, ...db.data.clients[id] };
+    },
+
+    // ---------- campaign links ----------
+    'GET /api/op/campaign-links': (req) => {
+      operator(req);
+      return { siteUrl: config.appUrl, pages: PUBLIC_PAGES.map(p => p.path), links: [...op.campaignLinks].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) };   // newest first
+    },
+    'POST /api/op/campaign-links': (req, res, body) => {
+      const me = operator(req);
+      const name = String(body.name || '').trim().slice(0, 120);
+      if (!name) throw new HttpError(400, 'Enter a name.');
+      if (!PUBLIC_PAGES.some(p => p.path === body.page)) throw new HttpError(400, 'Pick a page.');
+      const tag = k => String(body[k] || '').trim().toLowerCase();
+      const [source, medium, campaign, content] = ['source', 'medium', 'campaign', 'content'].map(tag);
+      for (const [k, v] of [['Source', source], ['Medium', medium], ['Campaign', campaign]]) {
+        if (!UTM_RE.test(v)) throw new HttpError(400, `${k}: lower case letters, numbers and - _ . only.`);
+      }
+      if (content && !UTM_RE.test(content)) throw new HttpError(400, 'Content: lower case letters, numbers and - _ . only.');
+      if (op.campaignLinks.length >= CAMPAIGN_LINKS_MAX) throw new HttpError(400, 'Too many links. Delete some first.');
+      const link = { id: randomId(9), name, page: body.page, source, medium, campaign, content, createdAt: new Date().toISOString(), createdBy: me.email };
+      op.campaignLinks.push(link);
+      db.save();
+      return link;
+    },
+    'DELETE /api/op/campaign-links': (req, res, body) => {
+      operator(req);
+      const i = op.campaignLinks.findIndex(l => l.id === body.id);
+      if (i < 0) throw new HttpError(404, 'Link not found.');
+      op.campaignLinks.splice(i, 1);
+      db.save();
+      return { ok: true };
     }
   };
 

@@ -18,7 +18,8 @@
 //   clients:   { [procoreCompanyId]: { name, status: 'active' | 'trial' | 'off', adminEmails: [], since, updatedAt, updatedBy } }
 //              (kept on the operator console; the app doesn't check it yet – multi-client plan, Phase 1b)
 //   indexNow:  { [public page path]: updated }   (pages already submitted to IndexNow, server/indexnow.js)
-//   operator:  { sessions: { [sha256(sid)]: { email, createdAt, seenAt } }, links: { [sha256(token)]: { email, expiresAt } } }
+//   operator:  { sessions: { [sha256(sid)]: { email, createdAt, seenAt } }, links: { [sha256(token)]: { email, expiresAt } },
+//                campaignLinks: [{ id, name, page, source, medium, campaign, content, createdAt, createdBy }] }
 //              (operator console sign-in, server/operator.js)
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

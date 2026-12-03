@@ -74,6 +74,12 @@
   ul.links a:hover { border-color: var(--accent); }
   ul.links b { display: block; }
   ul.links span { font-size: 13px; color: var(--muted); }
+  .gen { margin-bottom: 20px; }
+  .gen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 14px; }
+  .gen-out { display: flex; gap: 8px; }
+  .gen-out input { flex: 1; min-width: 0; font: 13px ui-monospace, Consolas, monospace; padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg, #f8f9fb); }
+  td.url { font: 12.5px ui-monospace, Consolas, monospace; color: var(--muted); max-width: 420px; overflow-wrap: anywhere; }
+  td.acts { white-space: nowrap; text-align: right; }
   @media (max-width: 600px) { .op-bar .inner { padding: 0 16px; } .op-bar #who { display: none; } }
 </style>
 </head>
@@ -104,7 +110,7 @@
   <!-- Signed in -->
   <section id="v-app" hidden>
     <nav class="tabs" id="tabs">
-      <a href="#overview">Overview</a><a href="#signups">Sign-ups</a><a href="#clients">Clients</a><a href="#links">Links</a>
+      <a href="#overview">Overview</a><a href="#signups">Sign-ups</a><a href="#clients">Clients</a><a href="#campaigns">Campaign Links</a><a href="#links">Links</a>
     </nav>
 
     <div id="t-overview" hidden>
@@ -140,6 +146,27 @@
       <div class="table-wrap"><table>
         <thead><tr><th>Company</th><th>Procore ID</th><th class="num">People</th><th class="num">Form 6s Published</th><th></th></tr></thead>
         <tbody id="co-rows"></tbody>
+      </table></div>
+    </div>
+
+    <div id="t-campaigns" hidden>
+      <form class="card gen" id="cg-form" novalidate>
+        <div class="gen-grid">
+          <div class="field"><label for="cg-name">Name</label><input id="cg-name" maxlength="120"></div>
+          <div class="field"><label for="cg-page">Page</label><select id="cg-page"></select></div>
+          <div class="field"><label for="cg-source">Source</label><input id="cg-source" list="cg-sources" maxlength="60"></div>
+          <div class="field"><label for="cg-medium">Medium</label><input id="cg-medium" list="cg-mediums" maxlength="60"></div>
+          <div class="field"><label for="cg-campaign">Campaign</label><input id="cg-campaign" list="cg-campaigns" maxlength="60"></div>
+          <div class="field"><label for="cg-content">Content <span class="meta">Optional</span></label><input id="cg-content" maxlength="60"></div>
+        </div>
+        <datalist id="cg-sources"></datalist><datalist id="cg-mediums"></datalist><datalist id="cg-campaigns"></datalist>
+        <div class="gen-out"><input id="cg-url" readonly aria-label="Link"><button type="button" id="cg-copy">Copy</button><button type="submit" class="primary" id="cg-save">Save</button></div>
+        <p class="msg" id="cg-msg" hidden></p>
+      </form>
+      <div class="toolbar"><span class="meta" id="cg-count"></span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Link</th><th>Campaign</th><th></th></tr></thead>
+        <tbody id="cg-rows"></tbody>
       </table></div>
     </div>
 
@@ -220,12 +247,12 @@
   });
 
   // ---------- tabs ----------
-  const TABS = ['overview', 'signups', 'clients', 'links'];
+  const TABS = ['overview', 'signups', 'clients', 'campaigns', 'links'];
   function route() {
     const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
     for (const t of TABS) $('t-' + t).hidden = t !== tab;
     document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + tab));
-    ({ overview: loadOverview, signups: loadSignups, clients: loadClients })[tab]?.();
+    ({ overview: loadOverview, signups: loadSignups, clients: loadClients, campaigns: loadCampaigns })[tab]?.();
   }
   window.addEventListener('hashchange', route);
 
@@ -331,6 +358,61 @@
       await api('PUT', '/api/op/clients', { id: $('dc-id').value.trim(), name: $('dc-name').value.trim(), status: $('dc-status').value, adminEmails: $('dc-admins').value });
       $('d-client').close(); loadClients();
     } catch (err) { say($('dc-msg'), err.message, true); }
+  });
+
+  // ---------- campaign links (UTM tags, reported by Plausible under Sources → Campaigns) ----------
+  let camp = { siteUrl: '', pages: [], links: [] };
+  const slug = v => String(v || '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+  const linkUrl = l => {
+    const q = new URLSearchParams({ utm_source: l.source, utm_medium: l.medium, utm_campaign: l.campaign });
+    if (l.content) q.set('utm_content', l.content);
+    return camp.siteUrl + l.page + '?' + q.toString();
+  };
+  const formLink = () => ({ name: $('cg-name').value.trim(), page: $('cg-page').value,
+    source: slug($('cg-source').value), medium: slug($('cg-medium').value), campaign: slug($('cg-campaign').value), content: slug($('cg-content').value) });
+  function preview() {
+    const l = formLink();
+    $('cg-url').value = l.source && l.medium && l.campaign ? linkUrl(l) : '';
+  }
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch (e) { return; }
+    const was = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = was; }, 1200);
+  }
+  async function loadCampaigns() {
+    camp = await api('GET', '/api/op/campaign-links');
+    if (!$('cg-page').options.length) $('cg-page').innerHTML = camp.pages.map(p => `<option value="${esc(p)}">${esc(p === '/' ? 'Home' : p.slice(1).replace(/\.html$/, ''))}</option>`).join('');
+    const opts = (k, extra) => [...new Set([...extra, ...camp.links.map(l => l[k])])].filter(Boolean).map(v => `<option value="${esc(v)}">`).join('');
+    $('cg-sources').innerHTML = opts('source', ['linkedin', 'email', 'procore', 'association', 'partner', 'trade-press', 'google']);
+    $('cg-mediums').innerHTML = opts('medium', ['social', 'paid-social', 'email', 'newsletter', 'referral', 'sponsored', 'cpc', 'event']);
+    $('cg-campaigns').innerHTML = opts('campaign', ['launch', 'jan-2027']);
+    $('cg-count').textContent = camp.links.length + (camp.links.length === 1 ? ' link' : ' links');
+    $('cg-rows').innerHTML = camp.links.length ? camp.links.map(l => `<tr><td><b>${esc(l.name)}</b></td><td class="url">${esc(linkUrl(l))}</td>
+      <td>${esc(l.campaign)}</td><td class="acts"><button type="button" class="small" data-copy="${esc(l.id)}">Copy</button>
+      <button type="button" class="small link danger" data-del="${esc(l.id)}">Delete</button></td></tr>`).join('')
+      : '<tr><td colspan="4" class="empty">No links yet.</td></tr>';
+    preview();
+  }
+  ['cg-name', 'cg-page', 'cg-source', 'cg-medium', 'cg-campaign', 'cg-content'].forEach(id => $(id).addEventListener('input', preview));
+  $('cg-copy').addEventListener('click', () => { if ($('cg-url').value) copy($('cg-url').value, $('cg-copy')); });
+  $('cg-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const l = formLink();
+    if (!l.name || !l.source || !l.medium || !l.campaign) return say($('cg-msg'), 'Enter a name, source, medium and campaign.', true);
+    try {
+      await api('POST', '/api/op/campaign-links', l);
+      say($('cg-msg'), 'Saved.');
+      for (const id of ['cg-name', 'cg-content']) $(id).value = '';
+      await loadCampaigns();
+    } catch (err) { say($('cg-msg'), err.message, true); }
+  });
+  $('cg-rows').addEventListener('click', async e => {
+    const c = e.target.closest('[data-copy]'), d = e.target.closest('[data-del]');
+    if (c) { const l = camp.links.find(x => x.id === c.dataset.copy); if (l) copy(linkUrl(l), c); }
+    if (d) {
+      const l = camp.links.find(x => x.id === d.dataset.del);
+      if (!l || !confirm(`Delete "${l.name}"? Links already shared keep working.`)) return;
+      try { await api('DELETE', '/api/op/campaign-links', { id: l.id }); await loadCampaigns(); } catch (err) { alert(err.message); }
+    }
   });
 
   // ---------- start ----------

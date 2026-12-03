@@ -695,6 +695,26 @@ test('operator console: its own host, email-link sign-in for OPERATOR_EMAILS onl
     assert.deepEqual(cl.clients.map(c => [c.id, c.status, c.adminEmails]), [['9', 'trial', ['test.admin@example.com']]]);
     assert.deepEqual(cl.companies.map(c => [c.id, c.name, c.form6Published]), [['9', 'TEST Builders Inc.', 1]]);
 
+    // Campaign links: starter links, then add (public pages and UTM-safe tags only) and delete.
+    assert.equal((await call('GET', '/api/op/campaign-links')).status, 401);
+    let camp = (await call('GET', '/api/op/campaign-links', { cookie })).json();
+    assert.equal(camp.siteUrl, 'https://holdback.example');
+    assert.ok(camp.pages.includes('/holdback-release-calculator.html') && !camp.pages.includes('/contracts.html'));
+    const starters = camp.links.length;
+    assert.ok(starters >= 5 && camp.links.every(l => l.source && l.medium && l.campaign));
+    const add = body => call('POST', '/api/op/campaign-links', { cookie, body: { name: 'TEST Post', page: '/', source: 'linkedin', medium: 'social', campaign: 'jan-2027', ...body } });
+    assert.equal((await add({ page: '/contracts.html' })).status, 400, 'public pages only');
+    assert.equal((await add({ source: 'linked in' })).status, 400);
+    assert.equal((await add({ campaign: '' })).status, 400);
+    const saved = await add({ source: 'LinkedIn', content: 'video-1' });
+    assert.equal(saved.status, 200, saved.text);
+    camp = (await call('GET', '/api/op/campaign-links', { cookie })).json();
+    assert.equal(camp.links.length, starters + 1);
+    assert.deepEqual(Object.values((({ name, page, source, medium, campaign, content, createdBy }) => ({ name, page, source, medium, campaign, content, createdBy }))(camp.links[0])),
+      ['TEST Post', '/', 'linkedin', 'social', 'jan-2027', 'video-1', 'test.operator@example.com'], 'newest first, tags in lower case');
+    assert.equal((await call('DELETE', '/api/op/campaign-links', { cookie, body: { id: camp.links[0].id } })).status, 200);
+    assert.equal((await call('GET', '/api/op/campaign-links', { cookie })).json().links.length, starters);
+
     // Signing out ends the session.
     assert.equal((await call('POST', '/api/op/logout', { cookie })).status, 200);
     assert.equal((await call('GET', '/api/op/overview', { cookie })).status, 401);
