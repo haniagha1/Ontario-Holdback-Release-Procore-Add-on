@@ -41,3 +41,12 @@ foreach ($page in Get-ChildItem $src -Filter *.html) {
   [IO.File]::WriteAllText($target, $out, (New-Object Text.UTF8Encoding $false))
   Write-Host ("Built dist\{0} ({1:N0} KB)" -f $page.Name, ((Get-Item $target).Length / 1KB))
 }
+
+# Site icons and the link-preview image (src\public) are copied as they are.
+$pub = Join-Path $root 'src\public'
+if (Test-Path $pub) {
+  foreach ($file in Get-ChildItem $pub -File) {
+    Copy-Item $file.FullName (Join-Path $dist $file.Name) -Force
+    Write-Host "Copied dist\$($file.Name)"
+  }
+}

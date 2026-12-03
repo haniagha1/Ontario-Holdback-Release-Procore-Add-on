@@ -47,3 +47,10 @@ for (const name of readdirSync(src).filter((f) => f.toLowerCase().endsWith('.htm
   writeFileSync(target, out, 'utf8');
   console.log(`Built dist/${name} (${Math.round(statSync(target).size / 1024).toLocaleString()} KB)`);
 }
+
+// Site icons and the link-preview image (src/public) are copied as they are.
+const pub = join(root, 'src', 'public');
+for (const name of existsSync(pub) ? readdirSync(pub) : []) {
+  writeFileSync(join(dist, name), readFileSync(join(pub, name)));
+  console.log(`Copied dist/${name}`);
+}

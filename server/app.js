@@ -34,11 +34,24 @@ const safeReturnTo = (v, dflt) => /^\/[\w-]+\.html(\?[\w.%=&-]*)?$/.test(v || ''
 const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
 const SIGNUP_PER_WINDOW = 100;
 const SIGNUP_MAX = 10_000;
-// What the server answers while sign-in is closed (SIGN_IN=off); every other page goes to the landing page.
 // Public pages, listed for search engines (robots.txt, sitemap.xml); the app pages behind sign-in are not.
-const PUBLIC_PAGES = ['/', '/annual-holdback-release.html', '/procore-integration.html', '/pricing.html'];
+// `updated` is the sitemap's lastmod: change it when the page's content changes.
+const PUBLIC_PAGES = [
+  { path: '/', updated: '2026-12-02' },
+  { path: '/annual-holdback-release.html', updated: '2026-12-02' },
+  { path: '/procore-integration.html', updated: '2026-12-02' },
+  { path: '/pricing.html', updated: '2026-12-02' },
+];
+// Site icons and the link-preview image, copied into dist/ from src/public by the build. /favicon.ico is a 48px PNG.
+const ASSETS = {
+  '/favicon.svg': ['favicon.svg', 'image/svg+xml'],
+  '/favicon.ico': ['favicon-48.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/og.png': ['og.png', 'image/png'],
+};
+// What the server answers while sign-in is closed (SIGN_IN=off); every other page goes to the landing page.
 const LANDING_ONLY = new Set(['GET /index.html', 'GET /robots.txt', 'GET /sitemap.xml', 'GET /api/session', 'POST /api/updates',
-  ...PUBLIC_PAGES.map(p => 'GET ' + p)]);
+  ...PUBLIC_PAGES.map(p => 'GET ' + p.path), ...Object.keys(ASSETS).map(p => 'GET ' + p)]);
 const EMAIL_RE =/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 // Bump when server/procore/sync.js starts producing new or different contract data, so cached projects re-sync.
 //   2: released retainage per invoice   3: commitment type
@@ -323,13 +336,13 @@ export function createApp({ config, db, distDir }) {
     // Search engines: index the public pages only.
     'GET /robots.txt': async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('User-agent: *\n' + PUBLIC_PAGES.map(p => `Allow: ${p === '/' ? '/$' : p}\n`).join('') +
+      res.end('User-agent: *\n' + [...PUBLIC_PAGES.map(p => p.path === '/' ? '/$' : p.path), ...Object.keys(ASSETS)].map(p => `Allow: ${p}\n`).join('') +
         `Disallow: /\nSitemap: ${config.appUrl}/sitemap.xml\n`);
     },
     'GET /sitemap.xml': async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
       res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        PUBLIC_PAGES.map(p => `  <url><loc>${config.appUrl}${p}</loc></url>\n`).join('') + '</urlset>\n');
+        PUBLIC_PAGES.map(p => `  <url><loc>${config.appUrl}${p.path}</loc><lastmod>${p.updated}</lastmod></url>\n`).join('') + '</urlset>\n');
     },
     'GET /auth/login': async (req, res, url) => {
       if (!config.procoreConfigured) throw new HttpError(503, 'Procore is not configured on this server (see .env.example).');
@@ -620,6 +633,14 @@ export function createApp({ config, db, distDir }) {
   }
 
   async function serveStatic(res, path) {
+    if (ASSETS[path]) {
+      try {
+        const [file, type] = ASSETS[path], body = await readFile(join(distDir, file));
+        res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' });
+        res.end(body);
+        return true;
+      } catch { return false; }
+    }
     const name = path === '/' ? 'index.html' : path.slice(1);
     if (!/^[\w-]+\.html$/.test(name)) return false;
     try {

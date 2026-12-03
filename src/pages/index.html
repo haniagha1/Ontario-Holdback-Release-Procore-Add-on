@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>HoldbackPro – Ontario Annual Holdback Release for Procore</title>
 <meta name="description" content="Ontario's annual holdback release, done from Procore: track each contract's anniversary and prepare its Form 6 from your Procore commitments and payments.">
 <link rel="canonical" href="https://holdbackpro.ca/">
@@ -11,9 +13,18 @@
 <meta property="og:site_name" content="HoldbackPro">
 <meta property="og:title" content="HoldbackPro – Ontario Annual Holdback Release for Procore">
 <meta property="og:description" content="Track each contract's anniversary and prepare its Form 6 from Procore.">
+<meta property="og:image" content="https://holdbackpro.ca/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{ "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "HoldbackPro", "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Web", "description": "Ontario annual holdback release for Procore: contract anniversaries, holdback owing and Form 6 notices." }
+{ "@context": "https://schema.org", "@graph": [
+  { "@type": "Organization", "@id": "https://holdbackpro.ca/#org", "name": "HoldbackPro", "url": "https://holdbackpro.ca/",
+    "logo": "https://holdbackpro.ca/apple-touch-icon.png", "areaServed": "Ontario, Canada" },
+  { "@type": "WebSite", "name": "HoldbackPro", "url": "https://holdbackpro.ca/", "inLanguage": "en-CA", "publisher": { "@id": "https://holdbackpro.ca/#org" } },
+  { "@type": "SoftwareApplication", "name": "HoldbackPro", "url": "https://holdbackpro.ca/", "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web", "publisher": { "@id": "https://holdbackpro.ca/#org" },
+    "description": "Ontario annual holdback release for Procore: contract anniversaries, holdback owing and Form 6 notices." } ] }
 </script>
 <style>
   :root { --bg: #fff; --ink: #101418; --soft: #4a5562; --line: #dfe3e8; --alt: #f3f5f7; --yel: #ffd84a; --bar: #c9d0d8; --ok: #0a7a4b; --red: #b3261e; }
@@ -41,7 +52,7 @@
   .notice { max-width: 1240px; margin: 0 auto 8px; background: var(--alt); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
   .hero .wrap { display: grid; gap: clamp(28px, 4vw, 56px); align-items: center; }
   @media (min-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
-  h1 { font-size: clamp(44px, 6vw, 72px); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 14px; font-weight: 800; }
+  h1 { font-size: clamp(40px, 5vw, 62px); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 14px; font-weight: 800; }
   .tag { font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; line-height: 1.25; margin: 0 0 18px; }
   .lede { color: var(--soft); font-size: 17px; max-width: 34em; margin: 0 0 28px; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -164,8 +175,8 @@
 <header class="band hero">
   <div class="wrap">
     <div>
-      <h1>HoldbackPro</h1>
-      <p class="tag">Ontario Holdback Release for Procore</p>
+      <h1>Annual Holdback Release for Procore</h1>
+      <p class="tag">Built for Ontario's Construction Act</p>
       <p class="lede">Release each contract's holdback on its anniversary, with a Form 6 built from the commitments already in Procore.</p>
       <div class="cta"><a class="btn" href="#updates">Sign Up for Updates</a></div>
       <p class="go-note" id="go-note"></p>
