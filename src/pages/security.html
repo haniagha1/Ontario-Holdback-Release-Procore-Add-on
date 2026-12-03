@@ -122,6 +122,23 @@
   .note-links { margin: 20px 0 0; font-weight: 600; }
   .prose h2 { font-size: clamp(22px, 2.4vw, 28px); margin-top: 40px; }
 </style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-C1nUALzeK5PKEJlMB09db.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+<script>
+  // Analytics events: sign-up buttons, email links and Sign in with Procore.
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    if (/#updates$/.test(h)) plausible('Sign Up Click');
+    else if (h.startsWith('mailto:')) plausible('Email Click');
+    else if (h.startsWith('/auth/login')) plausible('Sign In Click');
+  });
+</script>
 </head>
 <body>
 <div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>
@@ -172,7 +189,7 @@
       <li><b>Sign In With Procore</b><span>Procore's own sign-in (OAuth 2.0). HoldbackPro never sees your Procore password.</span></li>
       <li><b>Your Own Permissions</b><span>Every request uses your own Procore access, so you only see the companies and projects you can see in Procore.</span></li>
       <li><b>Encrypted Access Tokens</b><span>Procore access tokens are encrypted at rest with AES-256-GCM and revoked when you sign out.</span></li>
-      <li><b>No Trackers</b><span>No analytics, advertising or tracking scripts. One session cookie.</span></li>
+      <li><b>No Tracking Cookies</b><span>Cookieless website analytics on the public pages only. No advertising scripts. One session cookie.</span></li>
     </ul>
   </div>
 </section>
@@ -220,9 +237,10 @@
   <div class="wrap narrow">
     <h2>Hosting and Service Providers</h2>
     <ul class="list">
-      <li><b>Render</b><span>HoldbackPro runs on Render, a cloud hosting platform, with data on a persistent disk.</span></li>
+      <li><b>Cloud Hosting</b><span>HoldbackPro runs with a cloud hosting provider, with data on a persistent disk.</span></li>
       <li><b>Procore</b><span>Sign-in and the project data HoldbackPro reads.</span></li>
-      <li><b>Resend</b><span>Email delivery for update sign-ups only.</span></li>
+      <li><b>Email Delivery</b><span>An email provider, for update sign-ups only.</span></li>
+      <li><b>Website Analytics</b><span>Cookieless visit statistics for the public website. No personal data, and not used in the app.</span></li>
     </ul>
   </div>
 </section>

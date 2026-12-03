@@ -152,6 +152,23 @@
     table.cmp td:nth-of-type(2)::before { content: "From January 1, 2026"; }
   }
 </style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-C1nUALzeK5PKEJlMB09db.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+<script>
+  // Analytics events: sign-up buttons, email links and Sign in with Procore.
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    if (/#updates$/.test(h)) plausible('Sign Up Click');
+    else if (h.startsWith('mailto:')) plausible('Email Click');
+    else if (h.startsWith('/auth/login')) plausible('Sign In Click');
+  });
+</script>
 </head>
 <body>
 <div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>

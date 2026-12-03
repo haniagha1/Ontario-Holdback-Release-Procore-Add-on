@@ -112,6 +112,23 @@
   .note-links { margin: 20px 0 0; font-weight: 600; }
   .prose h2 { font-size: clamp(22px, 2.4vw, 28px); margin-top: 40px; }
 </style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-C1nUALzeK5PKEJlMB09db.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+<script>
+  // Analytics events: sign-up buttons, email links and Sign in with Procore.
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    if (/#updates$/.test(h)) plausible('Sign Up Click');
+    else if (h.startsWith('mailto:')) plausible('Email Click');
+    else if (h.startsWith('/auth/login')) plausible('Sign In Click');
+  });
+</script>
 </head>
 <body>
 <div class="launch">Anticipated Launch: <b><time datetime="2026-12-21">December 21, 2026</time></b><a href="/#updates">Sign Up for Updates</a></div>
@@ -172,7 +189,9 @@
     <h3>Information You Enter</h3>
     <p>Owner, premises and lien details, payment dates, notes, overrides, trade contacts and release history.</p>
     <h3>Cookies</h3>
-    <p>We use one essential session cookie to keep you signed in. We don't use analytics, advertising or tracking cookies.</p>
+    <p>We use one essential session cookie to keep you signed in. We don't use advertising or tracking cookies.</p>
+    <h3>Website Analytics</h3>
+    <p>On our public web pages we use a privacy-friendly analytics service to count visits, pages viewed, referring websites, device type and country. It uses no cookies and doesn't collect or store personal information or IP addresses. It isn't used inside the app.</p>
 
     <h2>How We Use It</h2>
     <ul>
@@ -186,10 +205,11 @@
     <h2>Who We Share It With</h2>
     <p>We use a small number of service providers to run the Service. They may only use the information to provide their services to us:</p>
     <ul>
-      <li><b>Render</b>: hosting of the Service and its data.</li>
+      <li><b>A cloud hosting provider</b>: hosting of the Service and its data.</li>
       <li><b>Procore</b>: sign-in and the project data the Service reads, under your agreement with Procore.</li>
-      <li><b>Resend</b>: delivery of email notifications about update sign-ups.</li>
-      <li><b>cdnjs (Cloudflare)</b>: delivers a PDF viewer script when the Service runs inside Procore, which receives your browser's IP address.</li>
+      <li><b>An email delivery provider</b>: delivery of email notifications about update sign-ups.</li>
+      <li><b>A website analytics provider</b>: cookieless visit statistics for the public website.</li>
+      <li><b>A content delivery network</b>: delivers a PDF viewer script when the Service runs inside Procore, which receives your browser's IP address.</li>
     </ul>
     <p>Within your company, other HoldbackPro users with access to the same Procore company and projects can see the project information and release history for those projects. We may also disclose information if required by law.</p>
 
