@@ -53,6 +53,7 @@ const pick = (obj, keys) => Object.fromEntries(keys.filter(k => obj && obj[k] !=
 export function createApp({ config, db, distDir }) {
   const sealer = config.procoreConfigured ? makeSealer(config.sessionSecret) : null;
   const appOrigin = new URL(config.appUrl).origin;
+  const appHost = new URL(config.appUrl).host.toLowerCase();
   // On https the session cookie is SameSite=None + Partitioned so it also works inside Procore's iframe (a third-party
   // context); the iframe gets its own cookie through the pop-up sign-in handoff below. Plain http (local dev) keeps Lax.
   const cookieAttrs = config.secureCookies ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax';
@@ -621,6 +622,13 @@ export function createApp({ config, db, distDir }) {
     res.setHeader('Content-Security-Policy', `frame-ancestors ${FRAME_ANCESTORS}`);
     res.setHeader('Referrer-Policy', 'same-origin');
     const url = new URL(req.url, config.appUrl);
+    // One address: opened at another one (e.g. the Render URL next to a custom domain), go to APP_URL. Sign-ups and
+    // sign-in only work from APP_URL (same-origin checks, cookies, the Procore redirect URI). Local addresses are left alone.
+    const host = String(req.headers.host || '').toLowerCase();
+    if (host && host !== appHost && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(301, { Location: config.appUrl + req.url, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     try {
       // Sign-in closed (SIGN_IN=off): only the landing page, its sign-up form and the session check it reads.
       if (!config.signInOpen && !LANDING_ONLY.has(req.method + ' ' + url.pathname)) {

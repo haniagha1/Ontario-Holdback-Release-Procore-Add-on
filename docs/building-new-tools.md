@@ -170,6 +170,7 @@ These came from many rounds of feedback on this app. Follow them by default.
 - Environment: everything in `.env.example`, with `APP_URL` = the Render URL, production Procore URLs, a 32+ character `SESSION_SECRET`, `ADMIN_EMAILS`, `ALLOWED_EMAIL_DOMAINS`.
 - **Add a persistent disk and set `DATA_DIR` to its mount path** (e.g. `/var/data`). Without it, `db.json` — sessions, tokens, rules, records — is wiped on every deploy. The server logs `Data file: …` at startup and warns if `DATA_DIR` is unset on Render.
 - Register the Render callback URL in the Procore app, and use the Render URL in the embedded-app config.
+- **Custom domain:** set `APP_URL` to it (and register `APP_URL/auth/callback` in Procore). Pages opened at any other address, such as the `onrender.com` one, are redirected to `APP_URL`, since sign-ups and sign-in only work from one address.
 - **Landing page only (before launch):** set `SIGN_IN=off`. Only the landing page and its sign-up form are served; the sign-in button is hidden, app pages and `/auth/*` go to the landing page, and the data API is closed. Procore credentials and `SESSION_SECRET` aren't needed in this mode. Remove it to open the app.
 - `db.json` is fine for one server and a few dozen users. Move to a real database before running more than one instance.
 

@@ -574,3 +574,19 @@ test('SIGN_IN=off publishes only the landing page and the sign-up form', async (
     assert.equal(loadConfig({}).signInOpen, true, 'sign-in is open unless SIGN_IN=off');
   } finally { srv.close(); closedDb.flush(); }
 });
+
+test('opened at another address (e.g. the Render URL next to a custom domain), pages go to APP_URL', async () => {
+  const cfg = loadConfig({ APP_URL: 'https://holdbackpro.example', DATA_DIR: join(dir, 'data-host'), SIGN_IN: 'off' });
+  const srv = createServer(createApp({ config: cfg, db: openDb(cfg.dataDir), distDir: join(dir, 'dist') }));
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const { request } = await import('node:http');
+  const get = (host, path) => new Promise((resolve, reject) => request({ host: '127.0.0.1', port: srv.address().port, path, headers: { Host: host } },
+    res => { res.resume(); resolve(res); }).on('error', reject).end());
+  try {
+    const other = await get('holdbackpro-test.onrender.com', '/?ref=test');
+    assert.equal(other.statusCode, 301);
+    assert.equal(other.headers.location, 'https://holdbackpro.example/?ref=test');
+    assert.equal((await get('holdbackpro.example', '/')).statusCode, 200, 'APP_URL itself is served');
+    assert.equal((await get('localhost:3000', '/')).statusCode, 200, 'local addresses are left alone');
+  } finally { srv.close(); }
+});
