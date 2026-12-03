@@ -45,7 +45,7 @@ Procore Developer Portal → create an app → **Data Connector / OAuth (Authori
 We use **production Procore** (`login.procore.com` / `api.procore.com`), not the developer sandbox. Credentials only ever live in `.env` (git-ignored) and Render's environment.
 
 ### Sign-in flow (`server/app.js`, `server/procore/oauth.js`)
-- `GET /auth/login` → Procore login → `GET /auth/callback` exchanges the code for tokens, calls `/rest/v1.0/me`, and checks the email domain (`ALLOWED_EMAIL_DOMAINS`). Anyone outside it is refused, their token revoked, and nothing stored.
+- `GET /auth/login` → Procore login → `GET /auth/callback` exchanges the code for tokens, calls `/rest/v1.0/me`. Any Procore login can sign in; what they can do comes from the Admin page permissions.
 - Tokens are **sealed** (encrypted with `SESSION_SECRET`, `server/crypto.js`) and stored on the user record. A new session id is issued on every sign-in.
 - Session cookie: `SameSite=Lax` on http (local), `SameSite=None; Secure; Partitioned` on https so it works inside Procore's iframe.
 
@@ -167,7 +167,7 @@ These came from many rounds of feedback on this app. Follow them by default.
 ## 9. Deployment (Render)
 
 - Web service: build `npm run build` (or rely on `npm start`, which builds), start `npm start`.
-- Environment: everything in `.env.example`, with `APP_URL` = the Render URL, production Procore URLs, a 32+ character `SESSION_SECRET`, `ADMIN_EMAILS`, `ALLOWED_EMAIL_DOMAINS`.
+- Environment: everything in `.env.example`, with `APP_URL` = the Render URL, production Procore URLs, a 32+ character `SESSION_SECRET`, `ADMIN_EMAILS`.
 - **Add a persistent disk and set `DATA_DIR` to its mount path** (e.g. `/var/data`). Without it, `db.json` — sessions, tokens, rules, records — is wiped on every deploy. The server logs `Data file: …` at startup and warns if `DATA_DIR` is unset on Render.
 - Register the Render callback URL in the Procore app, and use the Render URL in the embedded-app config.
 - **Custom domain:** set `APP_URL` to it (and register `APP_URL/auth/callback` in Procore). Pages opened at any other address, such as the `onrender.com` one, are redirected to `APP_URL`, since sign-ups and sign-in only work from one address.
@@ -193,7 +193,7 @@ These came from many rounds of feedback on this app. Follow them by default.
 
 - [ ] Repo copied, holdback-specific files removed, app name changed everywhere
 - [ ] Procore app registered, redirect URIs added, app installed in the company
-- [ ] `.env` filled (production URLs, secret, admins, allowed domain)
+- [ ] `.env` filled (production URLs, secret, admins)
 - [ ] Domain routes in `server/app.js` use `selected()` + the right guard (`currentUser` / `editor` / `admin`)
 - [ ] Procore reads in `server/procore/sync.js` with a `SYNC_VERSION`
 - [ ] Store methods added to both `RemoteStore` and `LocalStore`

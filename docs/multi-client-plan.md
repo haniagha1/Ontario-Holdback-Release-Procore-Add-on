@@ -10,10 +10,9 @@ Most data is already scoped by Procore company: release tracking, synced contrac
 
 Still tied to the original company:
 
-1. **Who can sign in** – `ALLOWED_EMAIL_DOMAINS` (default `podiumdevelopments.com`), server-wide (`server/config.js`).
-2. **Fixed admins** – `ADMIN_EMAILS` are admins in every company.
-3. **Letters** – the owner and trade letters carry that company's letterhead, name, phone numbers and website (`src/documents/letters-pdf.js`, `templates/letterhead-logo.png`).
-4. **Its name** in docs, page alt text, config defaults and tests.
+1. **Fixed admins** – `ADMIN_EMAILS` are admins in every company.
+2. **Letters** – the owner and trade letters carry that company's letterhead, name, phone numbers and website (`src/documents/letters-pdf.js`, `templates/letterhead-logo.png`).
+3. **Its name** in docs, page alt text, config defaults and tests.
 5. **The Procore app** – installed only in that company's Procore account.
 
 ## Phase 1a – Form 6 per contract, no letters, no Podium
@@ -43,7 +42,7 @@ One change: what the app produces. Testable with today's data and one company.
 - Each contract is its own ConstructConnect submission, so its own publication fee; say so to clients before they sign up.
 
 ### Remove every mention of Podium
-- Code and config: the `podiumdevelopments.com` default in `server/config.js` and `.env.example` (no default: access comes from the client list below), `alt="Podium"` / `alt="Podium Developments"` in `src/pages/*.html`, and the default-domain test in `test/server.test.js`.
+- Code and config: `alt="Podium"` / `alt="Podium Developments"` in `src/pages/*.html`.
 - Docs: `CLAUDE.md`, `README.md`, `docs/procore-integration.md`, and `docs/building-new-tools.md` (remove it, or rewrite it without the company).
 - Letters go with the section above. Rebuild `dist/` and check `git grep -i podium` finds nothing.
 
@@ -55,7 +54,7 @@ One change: what the app produces. Testable with today's data and one company.
 A separate change after 1a: access control, so review it on its own.
 
 - **Client list** in `db.json`: `clients: { [procoreCompanyId]: { name, status: 'active' | 'trial' | 'off', adminEmails, since } }`. A client is "enabled" when its status is `active` or `trial` (trial means full use until open decision 2 says otherwise); `off` is refused.
-- **Access by company, not email domain.** This replaces `ALLOWED_EMAIL_DOMAINS` and `allowedLogin`. Sign-in happens before a company is chosen, and one person can be in several Procore companies, so:
+- **Access by company, not email domain.** The email-domain rule is already gone (any Procore login can sign in today). Sign-in happens before a company is chosen, and one person can be in several Procore companies, so:
   - the Setup page lists only the person's Procore companies that are enabled clients;
   - `POST /api/setup` refuses a company that isn't an enabled client;
   - `currentUser` checks the selected company on every request, so pausing a client takes effect at once;

@@ -20,9 +20,6 @@ export function loadConfig(env = process.env) {
     syncMaxAgeMs: (Number(env.SYNC_MAX_AGE_HOURS) || 12) * 3600 * 1000,
     // Procore logins (emails) that are always admins of this app – they can't be demoted from the Admin page.
     adminEmails: String(env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-    // Only Procore logins (emails) at these domains may sign in.
-    allowedEmailDomains: String(env.ALLOWED_EMAIL_DOMAINS || 'podiumdevelopments.com').split(',')
-      .map(s => s.trim().toLowerCase().replace(/^@/, '')).filter(Boolean),
     // SIGN_IN=off publishes only the landing page and its sign-up form: no sign-in, no app pages, no data API.
     signInOpen: String(env.SIGN_IN || 'on').trim().toLowerCase() !== 'off',
     // Email (Resend) for new sign-ups from the landing page. Off unless the key, sender and recipient are all set.

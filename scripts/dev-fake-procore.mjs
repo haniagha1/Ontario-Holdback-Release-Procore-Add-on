@@ -91,7 +91,6 @@ const config = loadConfig({
   DATA_DIR: join(root, 'data', 'dev-fake'),
   // The TEST user is an admin, unless started with --viewer (to try the app as someone with view-only access).
   ADMIN_EMAILS: process.argv.includes('--viewer') ? '' : 'test.developer@example.com',
-  ALLOWED_EMAIL_DOMAINS: 'example.com',
   // Operator console at http://admin.localhost:PORT – the sign-in link is printed here instead of emailed.
   OPERATOR_URL: 'http://admin.localhost:' + APP_PORT, OPERATOR_EMAILS: 'test.operator@example.com',
   // The dev address at http://dev.localhost:PORT: sign-in always open, for the TEST user only.

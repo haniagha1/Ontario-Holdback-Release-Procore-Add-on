@@ -16,8 +16,8 @@ let tokenSeq = 0;
 const PEOPLE = {
   'good-code': { id: 501, name: 'TEST User', login: 'test.user@example.com', template: 'Project Manager', job: 'PM', employee: true },
   'viewer-code': { id: 502, name: 'TEST Viewer', login: 'test.viewer@example.com', template: 'Read Only', job: 'Accountant', employee: true },
-  // Not at an allowed email domain (ALLOWED_EMAIL_DOMAINS=example.com); the look-alike domain must not pass either.
-  'outsider-code': { id: 503, name: 'TEST Outsider', login: 'test.outsider@example.com.other.test', template: 'Read Only', job: 'Sub', employee: false }
+  // Someone from another company: anyone with a Procore login may sign in.
+  'outsider-code': { id: 503, name: 'TEST Outsider', login: 'test.outsider@other.test', template: 'Read Only', job: 'Sub', employee: false }
 };
 const tokenPerson = {};
 const emails = [];
@@ -109,7 +109,6 @@ before(async () => {
   const config = loadConfig({
     PROCORE_CLIENT_ID: 'test-client', PROCORE_CLIENT_SECRET: 'test-secret', PROCORE_LOGIN_URL: procore, PROCORE_API_URL: procore,
     APP_URL: appUrl, SESSION_SECRET: 'x'.repeat(40), DATA_DIR: join(dir, 'data'), ADMIN_EMAILS: ' Test.User@example.com ',
-    ALLOWED_EMAIL_DOMAINS: 'example.com',
     RESEND_API_KEY: 'test-resend-key', RESEND_API_URL: procore, EMAIL_FROM: 'HoldbackPro <updates@example.com>', SIGNUP_NOTIFY_TO: 'test.sales@example.com'
   });
   db = openDb(config.dataDir);
@@ -198,33 +197,21 @@ test('session cookie works in a third-party frame on https', async () => {
   } finally { srv.close(); }
 });
 
-test('only Procore logins at an allowed email domain can sign in', async () => {
-  const cfg = loadConfig({ ALLOWED_EMAIL_DOMAINS: '' });
-  assert.deepEqual(cfg.allowedEmailDomains, ['podiumdevelopments.com'], 'defaults to Podium Developments');
-
+test('any Procore login can sign in (no email-domain rule)', async () => {
   const own = {};
   const go = async path => {
     const r = await fetch(appUrl + path, { redirect: 'manual', headers: { Cookie: Object.entries(own).map(([k, v]) => k + '=' + v).join('; ') } });
     for (const c of r.headers.getSetCookie()) { const [kv] = c.split(';'); const [k, v] = kv.split('='); if (v) own[k] = v; else delete own[k]; }
     return r;
   };
-  const revokesBefore = calls.filter(c => c.path === '/oauth/revoke').length;
   let res = await go('/auth/login?popup=1');
   const state = new URL(res.headers.get('location')).searchParams.get('state');
   res = await go('/auth/callback?code=outsider-code&state=' + state);
-  assert.equal(res.status, 403);
-  assert.match(await res.text(), /Only @example\.com Procore accounts can use this app\..*test\.outsider@example\.com\.other\.test/);
-  assert.equal(calls.filter(c => c.path === '/oauth/revoke').length, revokesBefore + 1, 'their Procore access is revoked');
-  assert.equal(db.data.users[503], undefined, 'nothing is kept about them');
-  assert.equal((await (await go('/api/session')).json()).signedIn, false);
-
-  // A session from before the rule, for someone outside the domains, no longer works.
-  db.data.users[503] = { id: 503, login: 'someone@elsewhere.test', tokens: db.data.users[501].tokens, profile: {}, settings: {} };
-  db.data.sessions['old-outsider-session'] = { createdAt: Date.now(), seenAt: Date.now(), userId: 503 };
-  const old = path => fetch(appUrl + path, { headers: { Cookie: 'form6_sid=old-outsider-session' } });
-  assert.equal((await (await old('/api/session')).json()).signedIn, false);
-  assert.equal((await old('/api/companies')).status, 403);
-  delete db.data.sessions['old-outsider-session']; delete db.data.users[503];
+  assert.equal(res.status, 200, await res.text());
+  const session = await (await go('/api/session')).json();
+  assert.deepEqual([session.signedIn, session.user && session.user.login], [true, 'test.outsider@other.test']);
+  for (const [k, s] of Object.entries(db.data.sessions)) if (s.userId === 503) delete db.data.sessions[k];
+  delete db.data.users[503];
 });
 
 test('sign-in rejects a callback whose state does not match', async () => {
@@ -717,7 +704,7 @@ test('dev address: sign-in always open there (even with SIGN_IN=off), for DEV_EM
   assert.throws(() => loadConfig({ APP_URL: 'https://holdback.example', DEV_URL: 'https://holdback.example', DEV_EMAILS: 'a@example.com' }), /DEV_URL/);
   assert.throws(() => loadConfig({ APP_URL: 'https://holdback.example', DEV_URL: 'https://dev.holdback.example' }), /DEV_EMAILS/);
   const cfg = loadConfig({ PROCORE_CLIENT_ID: 'test-client', PROCORE_CLIENT_SECRET: 'test-secret', PROCORE_LOGIN_URL: procore, PROCORE_API_URL: procore,
-    APP_URL: 'https://holdback.example', SESSION_SECRET: 'd'.repeat(40), DATA_DIR: join(dir, 'data-dev'), SIGN_IN: 'off', ALLOWED_EMAIL_DOMAINS: 'example.com',
+    APP_URL: 'https://holdback.example', SESSION_SECRET: 'd'.repeat(40), DATA_DIR: join(dir, 'data-dev'), SIGN_IN: 'off',
     DEV_URL: 'https://dev.holdback.example', DEV_EMAILS: 'Test.User@example.com' });
   const devDb = openDb(cfg.dataDir);
   const srv = createServer(createApp({ config: cfg, db: devDb, distDir: join(dir, 'dist') }));
@@ -763,7 +750,7 @@ test('dev address: sign-in always open there (even with SIGN_IN=off), for DEV_EM
     assert.equal(JSON.parse((await call(MAIN, '/api/session', me.cookies)).text).signedIn, false);
     assert.equal((await call(MAIN, '/contracts.html', me.cookies)).headers.location, '/');
 
-    // Someone else at an allowed domain, but not in DEV_EMAILS: refused, nothing kept.
+    // Someone else, not in DEV_EMAILS: refused, nothing kept.
     const other = await signIn(DEV, 'viewer-code');
     assert.equal(other.done.status, 403);
     assert.match(other.done.text, /HoldbackPro team only/);

@@ -131,7 +131,7 @@ https://annual-release-of-holdback-app.onrender.com/embedded.html?comapyid={{pro
 
 ## Who can sign in
 
-Only Procore logins (emails) at the domains in `ALLOWED_EMAIL_DOMAINS` (comma-separated; default `podiumdevelopments.com`) can use the app. Anyone else who signs in with Procore is refused, the app's access to their Procore account is revoked right away, and nothing about them is stored. Sessions that started before the rule stop working for people outside those domains.
+Anyone with a Procore login can sign in; there is no email-domain rule. What they can do comes from the permissions below (new people start as view-only). Access by client company is planned (Phase 1b in `docs/multi-client-plan.md`). With `SIGN_IN=off` no one can sign in on the app's own address; the dev address (`DEV_URL`) still lets the people in `DEV_EMAILS` sign in.
 
 ## Permissions from Procore company permission templates
 

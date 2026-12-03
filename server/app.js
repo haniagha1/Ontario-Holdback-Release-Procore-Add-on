@@ -146,23 +146,17 @@ export function createApp({ config, db, distDir }) {
   const storeTokens = (user, t) => { user.tokens = sealer.seal(JSON.stringify(t)); db.save(); };
   const clientFor = user => new ProcoreClient(config, tokensOf(user), t => storeTokens(user, t), user.id);
 
-  /** Is this Procore login (email) at one of the allowed domains (ALLOWED_EMAIL_DOMAINS)? */
-  const allowedLogin = login => {
-    const m = String(login || '').trim().toLowerCase().match(/^[^@\s]+@([^@\s]+)$/);
-    return !!m && config.allowedEmailDomains.includes(m[1]);
-  };
-  const notAllowedMessage = () => `Only ${config.allowedEmailDomains.map(d => '@' + d).join(' or ')} Procore accounts can use this app.`;
-  /** May this login sign in at this address? On the dev address (config.signInEmails), only the people listed there. */
-  const allowedHere = login => allowedLogin(login) && (!config.signInEmails.length || config.signInEmails.includes(String(login || '').trim().toLowerCase()));
-  const notAllowedHereMessage = login => allowedLogin(login) ? 'This address is for the HoldbackPro team only.' : notAllowedMessage();
+  /** May this login sign in at this address? Any Procore login on the app's own address; on the dev address
+   *  (config.signInEmails), only the people listed there. */
+  const allowedHere = login => !config.signInEmails.length || config.signInEmails.includes(String(login || '').trim().toLowerCase());
+  const NOT_ALLOWED_HERE = 'This address is for the HoldbackPro team only.';
 
   /** The signed-in user, whatever their permission (for choosing a company/project and reading the session). */
   function signedInUser(req) {
     const sess = readSession(req);
     const user = sess && sess.s.userId && db.data.users[sess.s.userId];
     if (!user || !user.tokens) throw new HttpError(401, 'Sign in with Procore first.');
-    // Also applies to sessions that started before the domain rule.
-    if (!allowedHere(user.login)) throw new HttpError(403, notAllowedHereMessage(user.login));
+    if (!allowedHere(user.login)) throw new HttpError(403, NOT_ALLOWED_HERE);
     return user;
   }
   /** The signed-in user, if they have access to the app (any permission but 'none'). */
@@ -292,7 +286,7 @@ export function createApp({ config, db, distDir }) {
   /** Would the company still have an admin under these rules? */
   function hasAdminLeft(companyId, change) {
     const rules = change.rules || accessRulesOf(companyId);
-    return Object.values(db.data.users).filter(u => allowedLogin(u.login)).some(u => roleOf(u, companyId, rules) === 'admin');
+    return Object.values(db.data.users).some(u => roleOf(u, companyId, rules) === 'admin');
   }
 
   /** Projects this user can see in a company, straight from Procore with the user's own token (cached briefly). */
@@ -397,7 +391,7 @@ export function createApp({ config, db, distDir }) {
         // Not one of ours: hand back the Procore access right away and keep nothing about them.
         await revokeToken(config, probe.tokens.accessToken).catch(() => {});
         delete db.data.sessions[sess.sid]; db.save();
-        throw new HttpError(403, notAllowedHereMessage(me.login) + ` You signed in to Procore as ${me.login || 'an unknown account'}. ` +
+        throw new HttpError(403, NOT_ALLOWED_HERE + ` You signed in to Procore as ${me.login || 'an unknown account'}. ` +
           'To use another Procore account, sign out of Procore first, then try again.');
       }
       const user = (db.data.users[me.id] ||= { id: me.id, profile: {}, settings: {} });
@@ -623,7 +617,7 @@ export function createApp({ config, db, distDir }) {
         procoreTemplates: [...names].sort((x, y) => x.localeCompare(y)).map(name => ({ name, people: holders[name] || 0 })),
         sync: sync ? { syncedAt: sync.syncedAt ? new Date(sync.syncedAt).toISOString() : null, syncedBy: sync.syncedBy || '',
                        people: Object.keys(sync.users || {}).length, error: sync.error || '' } : null,
-        users: Object.values(db.data.users).filter(u => allowedLogin(u.login)).map(u => userView(u, companyId))
+        users: Object.values(db.data.users).map(u => userView(u, companyId))
           .sort((x, y) => String(y.lastSeenAt || '').localeCompare(String(x.lastSeenAt || '')) || x.name.localeCompare(y.name))   // most recently active first
       };
     },
