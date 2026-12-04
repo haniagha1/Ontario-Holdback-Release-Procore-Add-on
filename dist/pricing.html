@@ -7,13 +7,13 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Pricing – HoldbackPro Annual Holdback Release for Procore</title>
-<meta name="description" content="HoldbackPro pricing: free for one project, Pro for five projects, Enterprise for unlimited projects with the Procore embedded app, custom letters and automated DCN forms.">
+<meta name="description" content="HoldbackPro pricing: a one-month free trial, Pro for up to five Procore projects, Business for up to twenty, Enterprise for unlimited projects. Billed yearly.">
 <link rel="canonical" href="https://holdbackpro.ca/pricing.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HoldbackPro">
 <meta property="og:url" content="https://holdbackpro.ca/pricing.html">
 <meta property="og:title" content="HoldbackPro Pricing">
-<meta property="og:description" content="Free for one project. Pro for five. Enterprise for unlimited projects.">
+<meta property="og:description" content="One-month free trial. Pro for up to five projects, Business for twenty, Enterprise for unlimited.">
 <meta property="og:image" content="https://holdbackpro.ca/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -44,7 +44,9 @@
   .lede { color: var(--soft); font-size: 18px; margin: 0; }
   .tiers { display: grid; gap: clamp(16px, 2.4vw, 28px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); align-items: stretch; }
   .tier { border: 2px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: #fff; }
-  .tier.pick { border-color: var(--ink); box-shadow: 0 0 0 4px var(--yel); }
+  .tier.pick { border-color: var(--ink); box-shadow: 0 0 0 4px var(--yel); position: relative; }
+  .offer { display: inline-block; margin: 16px 0 0; padding: 8px 16px; background: var(--yel); border-radius: 8px; font-weight: 800; }
+  .bow { position: absolute; top: 0; right: 20px; transform: translateY(-50%); background: var(--ink); color: var(--yel); font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
   .tier h2 { font-size: 26px; margin: 0; letter-spacing: -.02em; }
   .price { font-size: 30px; font-weight: 800; line-height: 1.1; }
   .price small { display: block; font-size: 14px; font-weight: 600; color: var(--soft); margin-top: 4px; }
@@ -116,6 +118,7 @@
           <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a>
           <a href="/holdback-calculation.html">Holdback Calculation</a>
           <a href="/ccdc-contracts-annual-holdback-release.html">CCDC Contracts</a>
+          <a href="/why-holdback-release-is-tedious.html">Owner Workload</a>
           <hr>
           <a href="/holdback-release-for-owners.html">For Owners</a>
           <a href="/holdback-release-for-contractors.html">For Contractors</a>
@@ -134,43 +137,44 @@
 <header class="band">
   <div class="wrap">
     <h1>Pricing</h1>
-    <p class="lede">Priced by the number of Procore projects.</p>
+    <p class="lede">Priced by the number of active Procore projects, billed yearly.</p>
+    <p class="offer">Early Adopter Discount: 20% Off the First Year</p>
   </div>
 </header>
 
 <section class="band" style="padding-top: 0">
   <div class="wrap tiers">
-    <div class="tier">
-      <h2>Free</h2>
-      <div class="price">$0</div>
-      <div class="projects">1 Project</div>
+    <div class="tier pick">
+      <span class="bow">1 Month Free Trial</span>
+      <h2>Pro</h2>
+      <div class="price">Billed Yearly</div>
+      <div class="projects">Up to 5 Projects</div>
       <ul>
-        <li>Sign in with Procore</li>
         <li>Contracts and holdback from Procore</li>
         <li>Form 6 per contract, PDF and Word</li>
-        <li>Release history</li>
-      </ul>
-      <a class="btn ghost" href="/#updates">Request a Demo</a>
-    </div>
-    <div class="tier pick">
-      <h2>Pro</h2>
-      <div class="price">Pricing at Launch</div>
-      <div class="projects">5 Projects</div>
-      <ul>
-        <li>Everything in Free</li>
+        <li>Procore embedded app</li>
+        <li>Cashflow management</li>
       </ul>
       <a class="btn" href="/#updates">Request a Demo</a>
+    </div>
+    <div class="tier">
+      <h2>Business</h2>
+      <div class="price">Billed Yearly</div>
+      <div class="projects">Up to 20 Projects</div>
+      <ul>
+        <li>Everything in Pro</li>
+        <li class="plus">Automatic DCN filing</li>
+      </ul>
+      <a class="btn ghost" href="/#updates">Request a Demo</a>
     </div>
     <div class="tier">
       <h2>Enterprise</h2>
       <div class="price">Contact Us</div>
       <div class="projects">Unlimited Projects</div>
       <ul>
-        <li>Everything in Pro</li>
-        <li class="plus">Procore embedded app</li>
-        <li class="plus">Custom letters</li>
-        <li class="plus">Automated DCN form filling</li>
-      </ul>
+        <li>Everything in Business</li>
+        <li class="plus">Dedicated account manager</li>
+        <li class="plus">Custom feature requests</li>      </ul>
       <a class="btn ghost" href="mailto:hello@holdbackpro.ca?subject=HoldbackPro%20Enterprise">Contact Us</a>
     </div>
   </div>
@@ -183,6 +187,8 @@
       <div><b>Read-Only Procore Connection</b><span>Your data stays in Procore.</span></div>
       <div><b>Procore Permissions</b><span>People see only what they can in Procore.</span></div>
       <div><b>Annual Release Tracking</b><span>Every contract's anniversary and holdback owing.</span></div>
+      <div><b>Active Projects</b><span>Projects with holdback held during the year.</span></div>
+      <div><b>Publication Fees</b><span>ConstructConnect charges its own fee for each Form 6.</span></div>
     </div>
   </div>
 </section>
@@ -191,7 +197,7 @@
 <footer class="band">
   <div class="wrap">
     <span><b>HoldbackPro</b> · Ontario Holdback Release for Procore</span>
-    <span><a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a> · <a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/holdback-release-january-2027.html">Ready for January 2027</a> · <a href="/holdback-release-calculator.html">Release Date Calculator</a> · <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a> · <a href="/holdback-calculation.html">Holdback Calculation</a> · <a href="/ccdc-contracts-annual-holdback-release.html">CCDC Contracts</a> · <a href="/holdback-release-for-owners.html">For Owners</a> · <a href="/holdback-release-for-contractors.html">For Contractors</a> · <a href="/holdback-release-for-subcontractors.html">For Subcontractors</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html" aria-current="page">Pricing</a></span>
+    <span><a href="/ontario-holdbacks-explained.html">Holdbacks Explained</a> · <a href="/annual-holdback-release.html">Construction Act Changes</a> · <a href="/holdback-release-january-2027.html">Ready for January 2027</a> · <a href="/holdback-release-calculator.html">Release Date Calculator</a> · <a href="/form-6-notice-of-annual-release.html">Form 6 Guide</a> · <a href="/holdback-calculation.html">Holdback Calculation</a> · <a href="/ccdc-contracts-annual-holdback-release.html">CCDC Contracts</a> · <a href="/why-holdback-release-is-tedious.html">Owner Workload</a> · <a href="/holdback-release-for-owners.html">For Owners</a> · <a href="/holdback-release-for-contractors.html">For Contractors</a> · <a href="/holdback-release-for-subcontractors.html">For Subcontractors</a> · <a href="/procore-integration.html">Procore Integration</a> · <a href="/pricing.html" aria-current="page">Pricing</a></span>
     <span class="legal"><a href="/about.html">About</a> · <a href="/security.html">Security &amp; Data</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="mailto:hello@holdbackpro.ca">hello@holdbackpro.ca</a> · © 2026 Essenz Labs</span>
   </div>
 </footer>

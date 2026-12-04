@@ -15,6 +15,7 @@ export const PUBLIC_PAGES = [
   { path: '/holdback-release-for-subcontractors.html', updated: '2026-12-03' },
   { path: '/ontario-holdbacks-explained.html', updated: '2026-12-03' },
   { path: '/ccdc-contracts-annual-holdback-release.html', updated: '2026-12-03' },
+  { path: '/why-holdback-release-is-tedious.html', updated: '2026-12-04' },
   { path: '/about.html', updated: '2026-12-03' },
   { path: '/security.html', updated: '2026-12-03' },
   { path: '/privacy.html', updated: '2026-12-03' },

@@ -100,6 +100,7 @@ before(async () => {
   for (const f of ['holdback-release-calculator.html', 'form-6-notice-of-annual-release.html', 'holdback-calculation.html',
                    'holdback-release-for-owners.html', 'holdback-release-for-contractors.html', 'holdback-release-for-subcontractors.html',
                    'ontario-holdbacks-explained.html', 'ccdc-contracts-annual-holdback-release.html', 'holdback-release-january-2027.html',
+                   'why-holdback-release-is-tedious.html',
                    'about.html', 'security.html', 'privacy.html', 'terms.html'])
     writeFileSync(join(dir, 'dist', f), '<!doctype html><title>' + f + '</title>');
   writeFileSync(join(dir, 'dist', 'og.png'), 'png');
@@ -567,6 +568,7 @@ test('SIGN_IN=off publishes only the landing page and the sign-up form', async (
                         '/holdback-release-calculator.html', '/form-6-notice-of-annual-release.html', '/holdback-calculation.html',
                         '/holdback-release-for-owners.html', '/holdback-release-for-contractors.html', '/holdback-release-for-subcontractors.html',
                         '/ontario-holdbacks-explained.html', '/ccdc-contracts-annual-holdback-release.html', '/holdback-release-january-2027.html',
+                        '/why-holdback-release-is-tedious.html',
                         '/about.html', '/security.html', '/privacy.html', '/terms.html']) {
       assert.equal((await get(path)).status, 200, path);
       assert.ok((await (await get('/robots.txt')).text()).includes('Allow: ' + path), path);

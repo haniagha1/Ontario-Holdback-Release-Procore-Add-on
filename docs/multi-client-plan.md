@@ -2,6 +2,8 @@
 
 This repository is the multi-client version of the annual holdback release app, named **HoldbackPro**: one app, one server, offered to Procore companies in Ontario. It produces **Form 6 – Notice of Annual Release of Holdback, one for each contract and anniversary**. It does not produce letters. It started on 2026-11-27 as a copy of a single-company app.
 
+What comes after this plan (completion, non-payment, cashflow, prompt payment) is in [roadmap.md](roadmap.md).
+
 Rule: keep the architecture as simple as it is today (one Render server, one `db.json`, no npm dependencies, no framework) until a few clients sign up. Change it only when a trigger in Phase 3 is hit.
 
 ## Where it starts
@@ -86,5 +88,5 @@ Letters, per-client letterheads, separate deployments or databases per client, a
 ## Open decisions
 
 1. ~~Product name~~ **Decided (2026-12-02): HoldbackPro.** Branding (logo, colours, domain) still open.
-2. Trial: full use, or preview with downloads off? (Until decided, trial = full use.)
+2. ~~Trial~~ **Decided (2026-12-04): one month, full use.** No free plan. Plans (pricing page, no prices shown, trial badge on Pro, 20% early adopter discount on the first year): Pro (up to 5 active projects), Business (up to 20), Enterprise (unlimited, dedicated account manager, custom feature requests), billed yearly. An active project has holdback held during the year; counted at renewal, not enforced in the app.
 3. Does the original company move onto this app, or keep its own? If it moves, it is added as a client like any other.
